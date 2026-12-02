@@ -148,14 +148,14 @@ app.put('/api/profile',auth,async(req,res,next)=>{try{
 app.delete('/api/profile',auth,async(req,res,next)=>{try{
  const {password}=req.body||{},account=await User.findById(req.user._id).select('+passwordHash');
  if(!password||!await bcrypt.compare(password,account.passwordHash))return res.status(401).json({message:'Enter your current password to close this account.'});
- await Promise.all([Attempt.deleteMany({student:account._id}),Activity.deleteMany({student:account._id}),Booking.deleteMany({$or:[{student:account._id},{tutor:account._id}]})]);
+ await Promise.all([Attempt.deleteMany({student:account._id}),Activity.deleteMany({student:account._id}),Booking.deleteMany({$or:[{student:account._id},{tutor:account._id}]}),...(account.role==='tutor'&&account.tutorCode?[User.updateMany({tutorCode:account.tutorCode},{$set:{tutorCode:''}})]:[])]);
  await User.deleteOne({_id:account._id});res.json({success:true,message:'Account closed.'});
 }catch(e){next(e);}});
 app.get('/api/tutors',async(req,res,next)=>{try{
  const {subject,level,day,minPrice,maxPrice}=req.query,query={role:'tutor','tutorProfile.isPublished':true};
  if(subject)query['tutorProfile.subjects']={$regex:String(subject),$options:'i'};
  if(level)query['tutorProfile.teachingLevels']=String(level);
- if(day)query['tutorProfile.availability']={$elemMatch:{day:String(day)}};
+ if(day||req.query.time){const slotQuery={};if(day)slotQuery.day=String(day);if(req.query.time){const t=String(req.query.time);if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(t))return res.status(400).json({message:'Enter a valid availability time.'});slotQuery.start={$lte:t};slotQuery.end={$gt:t};}query['tutorProfile.availability']={$elemMatch:slotQuery};}
  if(minPrice||maxPrice){const min=Number(minPrice),max=Number(maxPrice);if((minPrice&&(!Number.isFinite(min)||min<0))||(maxPrice&&(!Number.isFinite(max)||max<0))||(minPrice&&maxPrice&&min>max))return res.status(400).json({message:'Enter a valid tutor price range.'});query['tutorProfile.hourlyRate']={...(minPrice?{$gte:min}:{}),...(maxPrice?{$lte:max}:{})};}
  const tutors=await User.find(query).select('name tutorProfile').limit(60).lean();
  res.json({tutors:tutors.map(t=>({id:t._id,name:t.name,profile:t.tutorProfile}))});
