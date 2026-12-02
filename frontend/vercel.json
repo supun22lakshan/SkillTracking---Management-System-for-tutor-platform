@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://skilltracking-fullstack.onrender.com/api/$1"
+    }
+  ]
+}
