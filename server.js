@@ -20,6 +20,8 @@ const userSchema=new mongoose.Schema({
  passwordHash:{type:String,required:true,select:false},
  role:{type:String,enum:['student','tutor'],default:'student'},
  tutorCode:{type:String,uppercase:true,trim:true,default:''},
+ profile:{phone:{type:String,trim:true,default:''},location:{type:String,trim:true,default:''},bio:{type:String,trim:true,default:''},educationLevel:{type:String,trim:true,default:''}},
+ tutorProfile:{headline:{type:String,trim:true,default:''},bio:{type:String,trim:true,default:''},subjects:{type:[String],default:[]},teachingLevels:{type:[String],default:[]},hourlyRate:{type:Number,min:0,default:0},location:{type:String,trim:true,default:''},photoUrl:{type:String,trim:true,default:''},isPublished:{type:Boolean,default:false},availability:[{day:String,start:String,end:String}]},
  createdAt:{type:Date,default:Date.now}
 });
 const questionSchema=new mongoose.Schema({
@@ -40,7 +42,8 @@ const activitySchema=new mongoose.Schema({
  title:{type:String,required:true,trim:true,maxlength:100},subject:{type:String,trim:true,default:'General'},
  minutes:{type:Number,min:1,max:600,default:30},completedAt:{type:Date,default:Date.now}
 });
-const User=mongoose.model('User',userSchema),Question=mongoose.model('Question',questionSchema),Attempt=mongoose.model('Attempt',attemptSchema),Activity=mongoose.model('Activity',activitySchema);
+const bookingSchema=new mongoose.Schema({student:{type:mongoose.Schema.Types.ObjectId,ref:'User',required:true,index:true},tutor:{type:mongoose.Schema.Types.ObjectId,ref:'User',required:true,index:true},subject:{type:String,required:true},scheduledAt:{type:Date,required:true},durationMinutes:{type:Number,enum:[30,60,90,120],default:60},agreedRate:{type:Number,required:true,min:0},status:{type:String,enum:['pending','accepted','completed','cancelled'],default:'pending'},createdAt:{type:Date,default:Date.now}});
+const User=mongoose.model('User',userSchema),Question=mongoose.model('Question',questionSchema),Attempt=mongoose.model('Attempt',attemptSchema),Activity=mongoose.model('Activity',activitySchema),Booking=mongoose.model('Booking',bookingSchema);
 const bank=[
 ['ICT','Computer Fundamentals','beginner','Which component is known as the brain of a computer?',['CPU','Monitor','Keyboard','Printer'],0,'The CPU processes instructions and controls operations.'],
 ['ICT','Computer Fundamentals','beginner','Which device is primarily used to enter text?',['Monitor','Keyboard','Speaker','Projector'],1,'A keyboard is an input device.'],
@@ -133,6 +136,88 @@ app.get('/api/tutor/students',auth,role('tutor'),async(req,res,next)=>{try{
  const attempts=await Attempt.find({student:{$in:ids}}).sort({completedAt:-1}).select('student subject topic score total percentage achievedLevel completedAt');
  res.json({students:students.map(s=>({id:s._id,name:s.name,email:s.email,attempts:attempts.filter(a=>a.student.toString()===s._id.toString())}))});
  }catch(e){next(e);}});
+
+// Profile management
+app.get('/api/profile',auth,(req,res)=>res.json({profile:{id:req.user._id,name:req.user.name,email:req.user.email,role:req.user.role,...(req.user.profile||{})}}));
+app.put('/api/profile',auth,async(req,res,next)=>{try{
+ const {name,phone='',location='',bio='',educationLevel=''}=req.body||{};
+ if(!name||String(name).trim().length<2)return res.status(400).json({message:'Enter a valid name.'});
+ req.user.name=String(name).trim();req.user.profile={phone:String(phone).trim().slice(0,30),location:String(location).trim().slice(0,100),bio:String(bio).trim().slice(0,600),educationLevel:String(educationLevel).trim().slice(0,80)};
+ await req.user.save();res.json({profile:{id:req.user._id,name:req.user.name,email:req.user.email,role:req.user.role,...req.user.profile.toObject()}});
+}catch(e){next(e);}});
+app.delete('/api/profile',auth,async(req,res,next)=>{try{
+ const {password}=req.body||{},account=await User.findById(req.user._id).select('+passwordHash');
+ if(!password||!await bcrypt.compare(password,account.passwordHash))return res.status(401).json({message:'Enter your current password to close this account.'});
+ await Promise.all([Attempt.deleteMany({student:account._id}),Activity.deleteMany({student:account._id}),Booking.deleteMany({$or:[{student:account._id},{tutor:account._id}]})]);
+ await User.deleteOne({_id:account._id});res.json({success:true,message:'Account closed.'});
+}catch(e){next(e);}});
+app.get('/api/tutors',async(req,res,next)=>{try{
+ const {subject,level,day,minPrice,maxPrice}=req.query,query={role:'tutor','tutorProfile.isPublished':true};
+ if(subject)query['tutorProfile.subjects']={$regex:String(subject),$options:'i'};
+ if(level)query['tutorProfile.teachingLevels']=String(level);
+ if(day)query['tutorProfile.availability']={$elemMatch:{day:String(day)}};
+ if(minPrice||maxPrice)query['tutorProfile.hourlyRate']={...(minPrice?{$gte:Math.max(0,Number(minPrice))}:{}),...(maxPrice?{$lte:Math.max(0,Number(maxPrice))}:{})};
+ const tutors=await User.find(query).select('name tutorProfile').limit(60).lean();
+ res.json({tutors:tutors.map(t=>({id:t._id,name:t.name,profile:t.tutorProfile}))});
+}catch(e){next(e);}});
+app.get('/api/tutor/profile',auth,role('tutor'),(req,res)=>res.json({profile:req.user.tutorProfile||null}));
+app.put('/api/tutor/profile',auth,role('tutor'),async(req,res,next)=>{try{
+ const {headline,bio,subjects,teachingLevels,hourlyRate,location='',photoUrl='',availability=[]}=req.body||{};
+ const cleanSubjects=Array.isArray(subjects)?subjects.map(x=>String(x).trim()).filter(Boolean).slice(0,12):[];
+ const cleanLevels=Array.isArray(teachingLevels)?teachingLevels.filter(x=>['School level','University level',"Master's level"].includes(x)):[];
+ const rate=Number(hourlyRate);
+ if(!headline||String(headline).trim().length<8||!bio||String(bio).trim().length<30)return res.status(400).json({message:'Add a clear headline and at least 30 characters about your teaching.'});
+ if(!cleanSubjects.length||!cleanLevels.length||!Number.isFinite(rate)||rate<1||rate>100000)return res.status(400).json({message:'Add at least one subject, teaching level and a valid hourly rate.'});
+ if(!Array.isArray(availability)||availability.length>30)return res.status(400).json({message:'Please review your availability entries.'});
+ const validDays=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+ const cleanAvailability=availability.map(a=>({day:String(a.day),start:String(a.start),end:String(a.end)}));
+ if(cleanAvailability.some(a=>!validDays.includes(a.day)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(a.start)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(a.end)||a.start>=a.end))return res.status(400).json({message:'Check each availability day and time range.'});
+ req.user.tutorProfile={headline:String(headline).trim().slice(0,100),bio:String(bio).trim().slice(0,1200),subjects:cleanSubjects,teachingLevels:cleanLevels,hourlyRate:rate,location:String(location).trim().slice(0,100),photoUrl:String(photoUrl).trim().slice(0,500),availability:cleanAvailability,isPublished:req.user.tutorProfile?.isPublished||false};
+ await req.user.save();res.json({profile:req.user.tutorProfile});
+}catch(e){next(e);}});
+app.patch('/api/tutor/profile/publish',auth,role('tutor'),async(req,res,next)=>{try{
+ const publish=Boolean(req.body?.isPublished),p=req.user.tutorProfile||{};
+ if(publish&&(!p.headline||!p.bio||!p.subjects?.length||!p.teachingLevels?.length||!p.hourlyRate||!p.availability?.length))return res.status(400).json({message:'Complete your tutor profile and add availability before publishing.'});
+ p.isPublished=publish;req.user.tutorProfile=p;await req.user.save();res.json({profile:req.user.tutorProfile});
+}catch(e){next(e);}});
+app.delete('/api/tutor/profile',auth,role('tutor'),async(req,res,next)=>{try{
+ req.user.tutorProfile={headline:'',bio:'',subjects:[],teachingLevels:[],hourlyRate:0,location:'',photoUrl:'',availability:[],isPublished:false};await req.user.save();res.json({success:true});
+}catch(e){next(e);}});
+app.post('/api/bookings',auth,role('student'),async(req,res,next)=>{try{
+ const {tutorId,subject,scheduledAt,durationMinutes=60}=req.body||{},duration=Number(durationMinutes),when=new Date(scheduledAt);
+ if(!tutorId||!subject||!Number.isFinite(when.getTime())||when<=new Date()||![30,60,90,120].includes(duration))return res.status(400).json({message:'Choose a valid future date, time and class duration.'});
+ const tutor=await User.findOne({_id:tutorId,role:'tutor','tutorProfile.isPublished':true});
+ if(!tutor)return res.status(404).json({message:'This tutor is not currently available for booking.'});
+ const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Colombo',weekday:'long',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(when);
+ const day=parts.find(p=>p.type==='weekday')?.value,time=parts.find(p=>p.type==='hour')?.value+':'+parts.find(p=>p.type==='minute')?.value;
+ const slot=tutor.tutorProfile.availability.find(a=>a.day===day&&a.start<=time&&a.end>=time);
+ if(!slot)return res.status(400).json({message:'The selected time is outside this tutor’s published availability.'});
+ const overlap=await Booking.exists({tutor:tutor._id,status:{$in:['pending','accepted']},scheduledAt:{$gte:new Date(when.getTime()-120*60000),$lte:new Date(when.getTime()+120*60000)}});
+ if(overlap)return res.status(409).json({message:'This tutor may already have a request around that time. Please choose another slot.'});
+ const booking=await Booking.create({student:req.user._id,tutor:tutor._id,subject:String(subject).trim(),scheduledAt:when,durationMinutes:duration,agreedRate:Math.round(tutor.tutorProfile.hourlyRate*duration/60)});
+ res.status(201).json({booking:{id:booking._id,status:booking.status}});
+}catch(e){next(e);}});
+app.get('/api/bookings',auth,async(req,res,next)=>{try{
+ const query=req.user.role==='tutor'?{tutor:req.user._id}:{student:req.user._id};
+ const rows=await Booking.find(query).sort({scheduledAt:1}).populate('student','name').populate('tutor','name');
+ res.json({bookings:rows.map(b=>({id:b._id,studentName:b.student?.name||'Student',tutorName:b.tutor?.name||'Tutor',subject:b.subject,scheduledAt:b.scheduledAt,durationMinutes:b.durationMinutes,agreedRate:b.agreedRate,status:b.status}))});
+}catch(e){next(e);}});
+app.patch('/api/bookings/:id',auth,async(req,res,next)=>{try{
+ const {status}=req.body||{},booking=await Booking.findById(req.params.id);
+ if(!booking)return res.status(404).json({message:'Booking not found.'});
+ if(req.user.role==='tutor'&&booking.tutor.toString()===req.user._id.toString()){
+  if(!['accepted','completed','cancelled'].includes(status)||booking.status==='completed'||booking.status==='cancelled')return res.status(400).json({message:'This booking cannot be changed to that status.'});
+  if(status==='completed'&&booking.status!=='accepted')return res.status(400).json({message:'Accept the class request before marking it completed.'});
+ }else if(req.user.role==='student'&&booking.student.toString()===req.user._id.toString()){
+  if(status!=='cancelled'||!['pending','accepted'].includes(booking.status))return res.status(403).json({message:'You can only cancel a pending or accepted class request.'});
+ }else return res.status(403).json({message:'You do not have permission to update this booking.'});
+ booking.status=status;await booking.save();res.json({booking:{id:booking._id,status:booking.status}});
+}catch(e){next(e);}});
+app.get('/api/tutor/earnings',auth,role('tutor'),async(req,res,next)=>{try{
+ const [rows,count]=await Promise.all([Booking.aggregate([{$match:{tutor:req.user._id,status:'completed'}},{$group:{_id:null,total:{$sum:'$agreedRate'}}}]),Booking.countDocuments({tutor:req.user._id,status:'completed'})]);
+ res.json({earnings:{completedClasses:count,total:rows[0]?.total||0,currency:'LKR',basis:'completed classes'}});
+}catch(e){next(e);}});
+
 app.get('/api/export/results',auth,role('student'),async(req,res,next)=>{try{
  const rows=await Attempt.find({student:req.user._id}).sort({completedAt:-1}).lean();
  const csv=['Subject,Topic,Score,Total,Percentage,Level,Completed At',...rows.map(a=>[a.subject,a.topic,a.score,a.total,a.percentage,a.achievedLevel,a.completedAt.toISOString()].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','))].join('\n');
