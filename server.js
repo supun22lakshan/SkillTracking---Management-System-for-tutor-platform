@@ -135,8 +135,10 @@ app.get('/api/tutor/students',auth,role('tutor'),async(req,res,next)=>{try{
  // Include both legacy code-linked learners and learners who have requested a class
  // with this tutor, so marketplace bookings also create a useful learning connection.
  const [linked,booked]=await Promise.all([
-  User.find({role:'student',tutorCode:req.user.tutorCode}).select('name email createdAt profile'),
-  Booking.distinct('student',{tutor:req.user._id})
+  req.user.tutorCode
+   ? User.find({role:'student',tutorCode:req.user.tutorCode}).select('name email createdAt profile')
+   : Promise.resolve([]),
+  Booking.distinct('student',{tutor:req.user._id,status:{$in:['pending','accepted','completed']}})
  ]);
  const byId=new Map(linked.map(s=>[s._id.toString(),s]));
  const bookedStudents=await User.find({_id:{$in:booked},role:'student'}).select('name email createdAt profile');
