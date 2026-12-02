@@ -143,7 +143,7 @@ app.put('/api/profile',auth,async(req,res,next)=>{try{
  const {name,phone='',location='',bio='',educationLevel=''}=req.body||{};
  if(!name||String(name).trim().length<2)return res.status(400).json({message:'Enter a valid name.'});
  req.user.name=String(name).trim();req.user.profile={phone:String(phone).trim().slice(0,30),location:String(location).trim().slice(0,100),bio:String(bio).trim().slice(0,600),educationLevel:String(educationLevel).trim().slice(0,80)};
- await req.user.save();res.json({profile:{id:req.user._id,name:req.user.name,email:req.user.email,role:req.user.role,...req.user.profile.toObject()}});
+ await req.user.save();res.json({profile:{id:req.user._id,name:req.user.name,email:req.user.email,role:req.user.role,...(req.user.profile||{})}});
 }catch(e){next(e);}});
 app.delete('/api/profile',auth,async(req,res,next)=>{try{
  const {password}=req.body||{},account=await User.findById(req.user._id).select('+passwordHash');
@@ -208,6 +208,7 @@ app.patch('/api/bookings/:id',auth,async(req,res,next)=>{try{
  if(req.user.role==='tutor'&&booking.tutor.toString()===req.user._id.toString()){
   if(!['accepted','completed','cancelled'].includes(status)||booking.status==='completed'||booking.status==='cancelled')return res.status(400).json({message:'This booking cannot be changed to that status.'});
   if(status==='completed'&&booking.status!=='accepted')return res.status(400).json({message:'Accept the class request before marking it completed.'});
+  if(status==='completed'&&new Date(booking.scheduledAt.getTime()+booking.durationMinutes*60000)>new Date())return res.status(400).json({message:'A class can only be marked completed after its scheduled end time.'});
  }else if(req.user.role==='student'&&booking.student.toString()===req.user._id.toString()){
   if(status!=='cancelled'||!['pending','accepted'].includes(booking.status))return res.status(403).json({message:'You can only cancel a pending or accepted class request.'});
  }else return res.status(403).json({message:'You do not have permission to update this booking.'});
