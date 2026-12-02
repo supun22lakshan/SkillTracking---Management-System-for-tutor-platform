@@ -28,3 +28,16 @@ h1,h2,h3,b,strong{font-family:Manrope,"DM Sans",sans-serif}.wrap{width:min(1160p
 .preview-window{backdrop-filter:blur(10px);background:#ffffffed}
 .floating-note,.floating-score{backdrop-filter:blur(12px)}
 @media(max-width:760px){.hero-art:before{inset:5% 0 8% 3%}}
+
+
+/* Final dashboard photography and polished student/tutor workspace banners */
+.welcome-banner{background-image:linear-gradient(105deg,#244a91ed 0%,#315fafe0 54%,#315f8c80 100%),url("https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1500&q=85")!important;background-size:cover!important;background-position:center 43%!important;box-shadow:0 18px 40px #1d3d7822}
+.welcome-banner.tutor-banner{background-image:linear-gradient(105deg,#183c59ed 0%,#27617ce0 55%,#27617c80 100%),url("https://images.unsplash.com/photo-1524171277535-5f7f2f3e8f58?auto=format&fit=crop&w=1500&q=85")!important}
+.banner-circle{background:#ffffff20!important;backdrop-filter:blur(8px);box-shadow:0 12px 35px #0e25472b}
+.banner-float{box-shadow:0 15px 35px #0e254733!important}
+.metric-card,.panel{box-shadow:0 10px 30px #1d31500a;transition:transform .18s ease,box-shadow .18s ease}
+.metric-card:hover,.panel:hover{box-shadow:0 15px 36px #1d315014}
+.side-link{transition:background .18s ease,color .18s ease,transform .18s ease}
+.side-link:hover{transform:translateX(2px)}
+.btn{box-shadow:0 5px 14px #294e9918}
+@media(max-width:760px){.welcome-banner{background-position:58% center!important}.welcome-banner h2{max-width:270px}.banner-art{filter:drop-shadow(0 8px 20px #10284b35)}}
