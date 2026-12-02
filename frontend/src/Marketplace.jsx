@@ -20,7 +20,7 @@ const initials = name => String(name || 'Tutor').split(' ').map(part => part[0])
 
 export default function Marketplace({ user, section = 'browse' }) {
   const isTutor = user.role === 'tutor';
-  const [filters, setFilters] = useState({ subject:'', level:'', day:'', minPrice:'', maxPrice:'' });
+  const [filters, setFilters] = useState({ subject:'', level:'', day:'', time:'', minPrice:'', maxPrice:'' });
   const [tutors, setTutors] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [profile, setProfile] = useState(null);
@@ -170,6 +170,7 @@ export default function Marketplace({ user, section = 'browse' }) {
         <label>Subject<input value={filters.subject} onChange={e=>setFilters(f=>({...f,subject:e.target.value}))} placeholder="e.g. Mathematics"/></label>
         <label>Study level<select value={filters.level} onChange={e=>setFilters(f=>({...f,level:e.target.value}))}><option value="">All levels</option>{levels.map(l=><option key={l}>{l}</option>)}</select></label>
         <label>Available day<select value={filters.day} onChange={e=>setFilters(f=>({...f,day:e.target.value}))}><option value="">Any day</option>{days.map(d=><option key={d}>{d}</option>)}</select></label>
+        <label>Available at<input type="time" value={filters.time} onChange={e=>setFilters(f=>({...f,time:e.target.value}))}/></label>
         <label>Min. rate (LKR)<input type="number" min="0" value={filters.minPrice} onChange={e=>setFilters(f=>({...f,minPrice:e.target.value}))} placeholder="0"/></label>
         <label>Max. rate (LKR)<input type="number" min="0" value={filters.maxPrice} onChange={e=>setFilters(f=>({...f,maxPrice:e.target.value}))} placeholder="No limit"/></label>
       </div>
