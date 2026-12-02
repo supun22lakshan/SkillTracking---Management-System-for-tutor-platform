@@ -13,6 +13,13 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      - run: npm install
-      - run: npm run check
-      - run: npm test
+      - name: Install backend dependencies
+        run: npm install
+      - name: Check backend syntax
+        run: npm run check
+      - name: Run backend tests
+        run: npm test
+      - name: Install frontend dependencies
+        run: npm install --prefix frontend
+      - name: Build React frontend
+        run: npm run build --prefix frontend
