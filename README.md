@@ -67,7 +67,11 @@ npm run dev
 
 Vite proxies `/api` requests to `http://localhost:5000` by default. Set `API_PROXY_TARGET` if the local backend runs elsewhere. Open the Vite URL shown in the terminal.
 
-## Tutoring marketplace scope\n\nThe tutoring marketplace supports public tutor discovery, profile publishing, student booking requests, tutor booking management and estimated earnings based on completed class records. The earnings view is a record-keeping estimate only: it does not process payments, hold funds or issue tutor payouts. Tutor profile publication is self-managed and does not represent independent qualification verification.\n\n## Assessment engine
+## Tutoring marketplace scope
+
+The tutoring marketplace supports public tutor discovery, profile publishing, student booking requests, tutor booking management and estimated earnings based on completed class records. The earnings view is a record-keeping estimate only: it does not process payments, hold funds or issue tutor payouts. Tutor profile publication is self-managed and does not represent independent qualification verification.
+
+## Assessment engine
 The initial question bank contains sample multiple-choice questions across ICT, Programming, Database Fundamentals and Mathematics. The assessment generator selects questions by subject, topic and requested level. Results are automatically marked and mapped to an achieved level. Expand and review the question bank before using this as a real educational assessment system; the included questions are demonstration content, not a validated examination standard.
 
 ## Original academic project
