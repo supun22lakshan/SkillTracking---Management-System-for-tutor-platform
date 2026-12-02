@@ -16,3 +16,38 @@
 .tutor-avatar{box-shadow:0 5px 16px #1d31502b}
 .tutor-card-footer button:hover,.market-primary:hover{filter:brightness(.96);transform:translateY(-1px)}
 @media(max-width:700px){.market-heading{min-height:150px}}
+
+
+/* Final marketplace visual polish: editorial photography, refined cards and responsive surfaces */
+.market-page{max-width:1180px;margin:0 auto}
+.market-heading{position:relative;isolation:isolate;overflow:hidden;min-height:178px;padding:28px 30px;margin:0 0 22px;border:1px solid #e6ebf5;border-radius:20px;background:linear-gradient(105deg,#172d50f2 0%,#254b79df 52%,#315f88a8 100%),url("https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1500&q=85") center 42%/cover;box-shadow:0 16px 38px #1d345014}
+.market-heading h2{color:#fff!important;font-size:clamp(25px,3vw,34px)!important;letter-spacing:-1.2px!important;max-width:720px}
+.market-heading p{color:#e2ebf7!important;max-width:620px;line-height:1.7}
+.market-heading .market-kicker{color:#c9dcff!important;letter-spacing:1.7px}
+.market-heading-icon{width:56px!important;height:56px!important;border:1px solid #ffffff55!important;background:#ffffff20!important;color:#fff!important;border-radius:17px!important;backdrop-filter:blur(12px)}
+.market-filter-panel,.market-panel{border-radius:18px!important;border-color:#e5eaf2!important;box-shadow:0 12px 34px #1c31500b!important}
+.market-filter-panel{padding:20px!important}
+.market-search{border-radius:12px!important;background:#f7f9fd!important}
+.market-filter-grid label,.market-form-grid label,.tutor-profile-form>label{font-weight:700;color:#56647b}
+.market-filter-grid input,.market-filter-grid select,.market-form-grid input,.tutor-profile-form input,.tutor-profile-form textarea,.availability-row input,.availability-row select{border-radius:10px!important;min-height:43px!important;border-color:#e1e7f0!important}
+.market-results-head{margin:25px 2px 14px!important}
+.market-results-head>div b{font-size:15px!important;letter-spacing:-.3px}
+.tutor-card{overflow:hidden;border-radius:18px!important;border:1px solid #e4eaf3!important;box-shadow:0 12px 30px #1a31500c!important;transition:transform .22s ease,box-shadow .22s ease!important}
+.tutor-card:hover{transform:translateY(-5px);box-shadow:0 20px 42px #1a31501b!important}
+.tutor-card-cover{min-height:158px!important;background:linear-gradient(115deg,#142b4a9c,#245b8290),url("https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=1000&q=85") center/cover!important}
+.tutor-card:nth-child(3n+2) .tutor-card-cover{background-image:linear-gradient(115deg,#142b4a9c,#245b8290),url("https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1000&q=85")!important}
+.tutor-card:nth-child(3n) .tutor-card-cover{background-image:linear-gradient(115deg,#142b4a9c,#245b8290),url("https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1000&q=85")!important}
+.tutor-avatar{width:64px!important;height:64px!important;border:4px solid #fff!important;box-shadow:0 6px 18px #10243b35!important}
+.tutor-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.tutor-card-body{padding:23px!important}
+.tutor-card-body h3{font-size:19px!important;letter-spacing:-.5px}
+.tutor-card-footer{padding-top:16px!important;border-top:1px solid #edf0f5!important}
+.tutor-card-footer button,.market-primary{border-radius:10px!important;font-weight:750!important}
+.booking-row{padding:18px 4px!important}
+.booking-avatar{width:44px!important;height:44px!important;border-radius:14px!important;background:linear-gradient(135deg,#e7efff,#d9e9f7)!important}
+.market-empty{border:1px dashed #d9e2ef!important;border-radius:16px!important;background:#fbfcff!important}
+.market-stat-row,.market-earnings-grid article{border-radius:16px!important}
+.market-modal{border-radius:22px!important}
+.market-panel-title h3{font-size:16px!important;letter-spacing:-.3px}
+.market-form-actions{padding-top:18px!important}
+@media(max-width:760px){.market-heading{min-height:155px;padding:22px 20px;border-radius:16px}.market-heading-icon{width:44px!important;height:44px!important;flex:none}.market-heading h2{font-size:25px!important}.tutor-card-cover{min-height:140px!important}.tutor-card-body{padding:18px!important}.market-filter-panel{padding:15px!important}}
