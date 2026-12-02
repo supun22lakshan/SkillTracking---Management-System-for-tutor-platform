@@ -3,7 +3,12 @@ services:
     name: skilltracking-demo
     runtime: node
     plan: free
+    region: singapore
+    branch: deployment-preparation
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /api/health
-    autoDeploy: true
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
