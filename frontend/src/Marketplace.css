@@ -51,3 +51,61 @@
 .market-panel-title h3{font-size:16px!important;letter-spacing:-.3px}
 .market-form-actions{padding-top:18px!important}
 @media(max-width:760px){.market-heading{min-height:155px;padding:22px 20px;border-radius:16px}.market-heading-icon{width:44px!important;height:44px!important;flex:none}.market-heading h2{font-size:25px!important}.tutor-card-cover{min-height:140px!important}.tutor-card-body{padding:18px!important}.market-filter-panel{padding:15px!important}}
+
+
+/* Professional tutor discovery and profile experience */
+.market-page{gap:22px}
+.market-heading{min-height:154px;padding:30px 34px;background-image:linear-gradient(105deg,#142e55ed 0%,#315fafe0 62%,#315f8c80 100%),url("https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1600&q=85");background-size:cover;background-position:center 44%;box-shadow:0 18px 40px #1d3d7822}
+.market-heading h2{font-size:clamp(25px,3vw,34px);letter-spacing:-1.1px}
+.market-heading p{font-size:12px;max-width:600px}
+.market-filter-panel,.market-panel{padding:24px;border-radius:17px;box-shadow:0 12px 32px #1d31500b}
+.market-filter-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.market-filter-grid label,.tutor-profile-form>label,.market-form-grid label,.market-modal form label{font-size:10px;gap:8px}
+.market-filter-grid input,.market-filter-grid select,.tutor-profile-form input,.tutor-profile-form textarea,.availability-row input,.availability-row select,.market-modal form input,.market-modal form select{height:44px;border-radius:10px;padding:0 12px;font-size:12px;background:#fbfcff}
+.market-filter-grid input:focus,.market-filter-grid select:focus,.tutor-profile-form input:focus,.tutor-profile-form textarea:focus,.market-modal form input:focus,.market-modal form select:focus{outline:3px solid #4268dc20;border-color:#8ba4ef}
+.market-search{height:48px;border-radius:12px;background:#fbfcff}
+.market-search input{background:transparent;font-size:13px}
+.market-results-head{padding:2px 2px 4px}
+.market-results-head b{font-size:14px}
+.market-results-head>div span,.market-results-head>span{font-size:10px}
+.tutor-card-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.tutor-card{border-radius:17px;box-shadow:0 8px 24px #1d31500b;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.tutor-card:hover{transform:translateY(-5px);box-shadow:0 18px 42px #1d31501a;border-color:#cbd7f4}
+.tutor-card-cover{height:142px;background-size:cover;background-position:center;position:relative}
+.tutor-card-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#10274608,#10274645);pointer-events:none}
+.tutor-level-chip{position:relative;z-index:1;padding:7px 10px;font-size:9px;backdrop-filter:blur(8px)}
+.tutor-avatar{z-index:2;width:66px;height:66px;right:18px;bottom:-28px;border-radius:19px;box-shadow:0 6px 18px #10274622}
+.tutor-card-body{padding:37px 19px 18px}
+.tutor-subjects{font-size:9px;letter-spacing:.9px}
+.tutor-card h3{font-size:17px;margin:8px 0 5px}
+.tutor-headline{font-size:11px;min-height:32px}
+.tutor-bio{font-size:10px;min-height:50px}
+.tutor-meta{font-size:10px;padding:13px 0}
+.tutor-card-footer{padding-top:14px}
+.tutor-card-footer small{font-size:9px}
+.tutor-card-footer b{font-size:14px}
+.tutor-card-footer button{padding:10px 12px;font-size:10px;border-radius:10px}
+.market-modal{border-radius:22px;padding:30px}
+.tutor-modal-avatar{width:76px;height:76px;border-radius:22px;overflow:hidden;font-size:20px;box-shadow:0 8px 22px #1b3a7022}
+.tutor-modal-avatar img{width:100%;height:100%;object-fit:cover}
+.market-modal h2{font-size:27px}
+.market-modal h3{font-size:14px}
+.market-modal>p{font-size:12px}
+.modal-availability{padding:16px;border-radius:13px}
+.modal-availability b,.market-modal form>b{font-size:12px}
+.modal-availability span{font-size:11px}
+.market-modal form label{font-size:10px}
+.market-primary,.market-secondary{padding:12px 16px;font-size:11px;border-radius:10px}
+.market-stat-row{padding:20px 22px;border-radius:15px}
+.profile-status-card>div{flex:1;max-width:520px}
+.profile-completion{height:7px;background:#edf1f8;border-radius:20px;overflow:hidden;margin:10px 0 6px}
+.profile-completion span{height:100%;display:block;background:linear-gradient(90deg,#4d7be8,#23a37f);border-radius:20px;transition:width .2s}
+.booking-slot-note{margin:0;padding:10px 12px;border-radius:10px;background:#fff7e9;color:#996a24;font-size:10px;line-height:1.5}
+.market-empty{border-radius:16px;min-height:220px}
+.booking-row{padding:16px 0}
+.booking-details b{font-size:12px}
+.booking-details span,.booking-details small{font-size:10px}
+.booking-status{font-size:9px;padding:6px 9px;border-radius:20px}
+@media(max-width:980px){.tutor-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.market-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.market-heading{padding:24px 21px;min-height:145px}.market-heading-icon{width:48px;height:48px}.market-filter-panel,.market-panel{padding:17px}.market-filter-grid{grid-template-columns:1fr 1fr;gap:10px}.tutor-card-grid{grid-template-columns:1fr}.tutor-card-cover{height:160px}.market-results-head{align-items:flex-start;gap:8px;flex-direction:column}.profile-status-card{align-items:flex-start;flex-direction:column}.profile-status-card .market-primary{width:100%}.market-form-grid{grid-template-columns:1fr}.market-modal{padding:24px 18px}}
+@media(max-width:390px){.market-filter-grid{grid-template-columns:1fr}.availability-row{flex-wrap:wrap}.availability-row select{min-width:100%}.availability-row input{flex:1}}
