@@ -132,7 +132,16 @@ app.post('/api/student/link-tutor',auth,role('student'),async(req,res,next)=>{tr
  req.user.tutorCode=code;await req.user.save();res.json({message:'Your progress is now linked to '+tutor.name+'.'});
  }catch(e){next(e);}});
 app.get('/api/tutor/students',auth,role('tutor'),async(req,res,next)=>{try{
- const students=await User.find({role:'student',tutorCode:req.user.tutorCode}).select('name email createdAt profile'),ids=students.map(s=>s._id);
+ // Include both legacy code-linked learners and learners who have requested a class
+ // with this tutor, so marketplace bookings also create a useful learning connection.
+ const [linked,booked]=await Promise.all([
+  User.find({role:'student',tutorCode:req.user.tutorCode}).select('name email createdAt profile'),
+  Booking.distinct('student',{tutor:req.user._id})
+ ]);
+ const byId=new Map(linked.map(s=>[s._id.toString(),s]));
+ const bookedStudents=await User.find({_id:{$in:booked},role:'student'}).select('name email createdAt profile');
+ bookedStudents.forEach(s=>byId.set(s._id.toString(),s));
+ const students=[...byId.values()],ids=students.map(s=>s._id);
  const attempts=await Attempt.find({student:{$in:ids}}).sort({completedAt:-1}).select('student subject topic score total percentage achievedLevel completedAt');
  res.json({students:students.map(s=>({id:s._id,name:s.name,email:s.email,educationLevel:s.profile?.educationLevel||'',attempts:attempts.filter(a=>a.student.toString()===s._id.toString())}))});
  }catch(e){next(e);}});
