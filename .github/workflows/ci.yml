@@ -1,24 +1,18 @@
-name: SkillTracking Demo CI
-
+name: SkillTracking Full-Stack CI
 on:
   push:
-    branches:
-      - deployment-preparation
+    branches: [full-stack-platform]
   pull_request:
-    branches:
-      - deployment-preparation
-
+    branches: [full-stack-platform]
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Install dependencies
-        run: npm install
-      - name: Validate JavaScript syntax
-        run: npm run check
+          cache: npm
+      - run: npm install
+      - run: npm run check
+      - run: npm test
