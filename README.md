@@ -70,3 +70,12 @@ The initial question bank contains sample multiple-choice questions across ICT, 
 - Personal fork: https://github.com/supun22lakshan/SkillTracking---Management-System-for-tutor-platform
 
 This implementation is maintained on the `full-stack-platform` branch of the personal fork. It does not modify the original university repository.
+
+## Production deployment tracking
+
+- **Vercel project:** `skilltracking-frontend`
+- **Production frontend URL:** https://skilltracking-frontend.vercel.app
+- **Production deployment branch:** `full-stack-platform`
+- **Vercel root directory:** `frontend`
+
+Deployments should be created from pushes to `full-stack-platform`. The frontend build is validated with `npm run build` from the `frontend` directory. The backend remains hosted separately on Render.
