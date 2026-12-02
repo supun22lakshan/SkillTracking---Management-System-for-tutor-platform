@@ -174,16 +174,21 @@ app.get('/api/tutors',async(req,res,next)=>{try{
 app.get('/api/tutor/profile',auth,role('tutor'),(req,res)=>res.json({profile:req.user.tutorProfile||null}));
 app.put('/api/tutor/profile',auth,role('tutor'),async(req,res,next)=>{try{
  const {headline,bio,subjects,teachingLevels,hourlyRate,location='',photoUrl='',availability=[]}=req.body||{};
- const cleanSubjects=Array.isArray(subjects)?subjects.map(x=>String(x).trim()).filter(Boolean).slice(0,12):[];
- const cleanLevels=Array.isArray(teachingLevels)?teachingLevels.filter(x=>['School level','University level',"Master's level"].includes(x)):[];
- const rate=Number(hourlyRate);
+ const cleanSubjects=Array.isArray(subjects)?[...new Map(subjects.map(x=>String(x).trim()).filter(Boolean).map(x=>[x.toLowerCase(),x.slice(0,60)])).values()].slice(0,12):[];
+ const cleanLevels=Array.isArray(teachingLevels)?[...new Set(teachingLevels.filter(x=>['School level','University level',"Master's level"].includes(x)))]:[];
+ const rate=Number(hourlyRate),cleanPhotoUrl=String(photoUrl).trim().slice(0,500);
  if(!headline||String(headline).trim().length<8||!bio||String(bio).trim().length<30)return res.status(400).json({message:'Add a clear headline and at least 30 characters about your teaching.'});
  if(!cleanSubjects.length||!cleanLevels.length||!Number.isFinite(rate)||rate<1||rate>100000)return res.status(400).json({message:'Add at least one subject, teaching level and a valid hourly rate.'});
  if(!Array.isArray(availability)||availability.length>30)return res.status(400).json({message:'Please review your availability entries.'});
  const validDays=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
  const cleanAvailability=availability.map(a=>({day:String(a.day),start:String(a.start),end:String(a.end)}));
  if(cleanAvailability.some(a=>!validDays.includes(a.day)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(a.start)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(a.end)||a.start>=a.end))return res.status(400).json({message:'Check each availability day and time range.'});
- req.user.tutorProfile={headline:String(headline).trim().slice(0,100),bio:String(bio).trim().slice(0,1200),subjects:cleanSubjects,teachingLevels:cleanLevels,hourlyRate:rate,location:String(location).trim().slice(0,100),photoUrl:String(photoUrl).trim().slice(0,500),availability:cleanAvailability,isPublished:req.user.tutorProfile?.isPublished||false};
+ for(const day of validDays){
+  const slots=cleanAvailability.filter(a=>a.day===day).sort((a,b)=>a.start.localeCompare(b.start));
+  if(slots.some((slot,index)=>index>0&&slot.start<slots[index-1].end))return res.status(400).json({message:'Availability times on '+day+' overlap. Please adjust them before saving.'});
+ }
+ if(cleanPhotoUrl){try{const parsed=new URL(cleanPhotoUrl);if(!['http:','https:'].includes(parsed.protocol))throw new Error();}catch{return res.status(400).json({message:'Enter a valid public photo URL starting with http:// or https://.'});}}
+ req.user.tutorProfile={headline:String(headline).trim().slice(0,100),bio:String(bio).trim().slice(0,1200),subjects:cleanSubjects,teachingLevels:cleanLevels,hourlyRate:rate,location:String(location).trim().slice(0,100),photoUrl:cleanPhotoUrl,availability:cleanAvailability,isPublished:req.user.tutorProfile?.isPublished||false};
  await req.user.save();res.json({profile:req.user.tutorProfile});
 }catch(e){next(e);}});
 app.patch('/api/tutor/profile/publish',auth,role('tutor'),async(req,res,next)=>{try{
@@ -195,10 +200,11 @@ app.delete('/api/tutor/profile',auth,role('tutor'),async(req,res,next)=>{try{
  req.user.tutorProfile={headline:'',bio:'',subjects:[],teachingLevels:[],hourlyRate:0,location:'',photoUrl:'',availability:[],isPublished:false};await req.user.save();res.json({success:true});
 }catch(e){next(e);}});
 app.post('/api/bookings',auth,role('student'),async(req,res,next)=>{try{
- const {tutorId,subject,scheduledAt,durationMinutes=60}=req.body||{},duration=Number(durationMinutes),when=new Date(scheduledAt);
- if(!tutorId||!subject||!Number.isFinite(when.getTime())||when<=new Date()||![30,60,90,120].includes(duration))return res.status(400).json({message:'Choose a valid future date, time and class duration.'});
+ const {tutorId,subject,scheduledAt,durationMinutes=60}=req.body||{},duration=Number(durationMinutes),when=new Date(scheduledAt),requestedSubject=String(subject||'').trim();
+ if(!tutorId||!mongoose.Types.ObjectId.isValid(String(tutorId))||!requestedSubject||requestedSubject.length>60||!Number.isFinite(when.getTime())||when<=new Date()||![30,60,90,120].includes(duration))return res.status(400).json({message:'Choose a valid tutor, subject, future date, time and class duration.'});
  const tutor=await User.findOne({_id:tutorId,role:'tutor','tutorProfile.isPublished':true});
  if(!tutor)return res.status(404).json({message:'This tutor is not currently available for booking.'});
+ if(!(tutor.tutorProfile.subjects||[]).some(value=>value.toLowerCase()===requestedSubject.toLowerCase()))return res.status(400).json({message:'Choose one of the subjects listed on this tutor’s profile.'});
  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Colombo',weekday:'long',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(when);
  const day=parts.find(p=>p.type==='weekday')?.value,time=parts.find(p=>p.type==='hour')?.value+':'+parts.find(p=>p.type==='minute')?.value;
  const slot=tutor.tutorProfile.availability.find(a=>a.day===day&&a.start<=time&&a.end>=time);
@@ -208,7 +214,7 @@ app.post('/api/bookings',auth,role('student'),async(req,res,next)=>{try{
  const nearby=await Booking.find({tutor:tutor._id,status:{$in:['pending','accepted']},scheduledAt:{$lt:new Date(when.getTime()+duration*60000),$gt:new Date(when.getTime()-120*60000)}}).select('scheduledAt durationMinutes');
  const overlap=nearby.some(b=>when.getTime()<b.scheduledAt.getTime()+b.durationMinutes*60000&&b.scheduledAt.getTime()<when.getTime()+duration*60000);
  if(overlap)return res.status(409).json({message:'This tutor already has a class request during that time. Please choose another slot.'});
- const booking=await Booking.create({student:req.user._id,tutor:tutor._id,subject:String(subject).trim(),scheduledAt:when,durationMinutes:duration,agreedRate:Math.round(tutor.tutorProfile.hourlyRate*duration/60)});
+ const booking=await Booking.create({student:req.user._id,tutor:tutor._id,subject:requestedSubject,scheduledAt:when,durationMinutes:duration,agreedRate:Math.round(tutor.tutorProfile.hourlyRate*duration/60)});
  res.status(201).json({booking:{id:booking._id,status:booking.status}});
 }catch(e){next(e);}});
 app.get('/api/bookings',auth,async(req,res,next)=>{try{

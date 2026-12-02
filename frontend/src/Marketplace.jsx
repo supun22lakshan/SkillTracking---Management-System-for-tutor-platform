@@ -17,6 +17,33 @@ const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sun
 const levels = ['School level','University level',"Master's level"];
 const money = value => 'LKR ' + Number(value || 0).toLocaleString('en-LK');
 const initials = name => String(name || 'Tutor').split(' ').map(part => part[0]).join('').slice(0,2).toUpperCase();
+const tutorCoverImages = [
+  'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=85',
+  'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1200&q=85',
+  'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=85',
+  'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=85'
+];
+const colomboToday = () => new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Colombo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const colomboMinutesNow = () => {
+  const parts = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Colombo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+  return Number(parts.find(p=>p.type==='hour')?.value)*60 + Number(parts.find(p=>p.type==='minute')?.value);
+};
+const availableStartTimes = (availability = [], date, duration) => {
+  if (!date) return [];
+  const [year, month, dayOfMonth] = date.split('-').map(Number);
+  const weekdayIndex = new Date(Date.UTC(year, month - 1, dayOfMonth)).getUTCDay();
+  const weekday = days[weekdayIndex === 0 ? 6 : weekdayIndex - 1];
+  const toMinutes = value => Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
+  const toTime = value => String(Math.floor(value / 60)).padStart(2, '0') + ':' + String(value % 60).padStart(2, '0');
+  const today = colomboToday();
+  const earliest = date === today ? colomboMinutesNow() + 1 : 0;
+  return [...new Set(availability.filter(slot => slot.day === weekday).flatMap(slot => {
+    const start = Math.max(toMinutes(slot.start), earliest), end = toMinutes(slot.end), result = [];
+    const firstSlot = Math.ceil(start / 30) * 30;
+    for (let minute = firstSlot; minute + Number(duration) <= end; minute += 30) result.push(toTime(minute));
+    return result;
+  }))].sort();
+};
 
 export default function Marketplace({ user, section = 'browse' }) {
   const isTutor = user.role === 'tutor';
@@ -34,6 +61,7 @@ export default function Marketplace({ user, section = 'browse' }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState('');
+  const [showOwnPreview, setShowOwnPreview] = useState(false);
 
   const loadDirectory = async () => {
     const params = new URLSearchParams(Object.entries(filters).filter(([,v])=>v));
@@ -61,9 +89,15 @@ export default function Marketplace({ user, section = 'browse' }) {
   }, [filters,section]);
 
   const visibleTutors = useMemo(() => tutors.filter(t => !query || (t.name+' '+(t.profile?.headline||'')+' '+(t.profile?.subjects||[]).join(' ')).toLowerCase().includes(query.toLowerCase())), [tutors,query]);
+  const bookableTimes = selected ? availableStartTimes(selected.profile?.availability || [], bookingForm.date, bookingForm.durationMinutes) : [];
+  const profileCompletion = profile ? [
+    Boolean(profile.headline), Boolean(profile.bio), Boolean(profile.subjects?.length),
+    Boolean(profile.teachingLevels?.length), Boolean(profile.hourlyRate), Boolean(profile.availability?.length)
+  ].filter(Boolean).length : 0;
+  const profileCompletionPercent = Math.round(profileCompletion / 6 * 100);
   const updateProfile = (key,value) => setProfileForm(current=>({...current,[key]:value}));
   const toggleLevel = value => updateProfile('teachingLevels', profileForm.teachingLevels.includes(value) ? profileForm.teachingLevels.filter(x=>x!==value) : [...profileForm.teachingLevels,value]);
-  const addAvailability = () => updateProfile('availability',[...profileForm.availability,{day:'Monday',start:'09:00',end:'10:00'}]);
+  const addAvailability = () => { if(profileForm.availability.length<30) updateProfile('availability',[...profileForm.availability,{day:'Monday',start:'09:00',end:'10:00'}]); else setError('You can add up to 30 weekly availability windows.'); };
   const changeAvailability = (index,key,value) => updateProfile('availability',profileForm.availability.map((slot,i)=>i===index?{...slot,[key]:value}:slot));
   const removeAvailability = index => updateProfile('availability',profileForm.availability.filter((_,i)=>i!==index));
 
@@ -118,7 +152,7 @@ export default function Marketplace({ user, section = 'browse' }) {
     {error && <div className="market-alert error">{error}<button onClick={()=>setError('')}><X size={15}/></button></div>}
     {notice && <div className="market-alert success">{notice}<button onClick={()=>setNotice('')}><X size={15}/></button></div>}
     <form className="market-panel tutor-profile-form" onSubmit={saveStudentProfile}>
-      <div className="market-panel-title"><div><h3>Personal information</h3><p>Your account details and learning context.</p></div></div>
+      <div className="market-panel-title"><div><h3>Personal information</h3><p>This page edits your own student account only. Tutor profiles can only be managed by their tutor account owner.</p></div><span className="market-icon"><ShieldCheck/></span></div>
       <div className="market-form-grid"><label>Full name<input value={studentProfile.name} onChange={e=>setStudentProfile(p=>({...p,name:e.target.value}))} required minLength="2"/></label><label>Email address<input value={user.email} disabled/></label><label>Phone number<input value={studentProfile.phone} onChange={e=>setStudentProfile(p=>({...p,phone:e.target.value}))} placeholder="Optional"/></label><label>Location<input value={studentProfile.location} onChange={e=>setStudentProfile(p=>({...p,location:e.target.value}))} placeholder="City or district"/></label><label>Education level<input value={studentProfile.educationLevel} onChange={e=>setStudentProfile(p=>({...p,educationLevel:e.target.value}))} placeholder="School / University / Master's"/></label></div>
       <label>Learning goals<textarea rows="4" value={studentProfile.bio} onChange={e=>setStudentProfile(p=>({...p,bio:e.target.value}))} placeholder="Tell tutors what you are currently learning and what support you need."/></label>
       <div className="market-form-actions"><button className="market-primary" disabled={busy}>{busy?'Saving…':'Save profile'}</button></div>
@@ -140,12 +174,14 @@ export default function Marketplace({ user, section = 'browse' }) {
     {error && <div className="market-alert error">{error}<button onClick={()=>setError('')}><X size={15}/></button></div>}
     {notice && <div className="market-alert success"><Check size={15}/>{notice}<button onClick={()=>setNotice('')}><X size={15}/></button></div>}
     {section === 'profile' ? <>
-      <div className="market-stat-row"><div><span>Profile visibility</span><b>{profile?.isPublished?'Published':'Draft'}</b><small>{profile?.isPublished?'Students can discover your profile.':'Complete your profile and publish it.'}</small></div><button className="market-primary" disabled={!profile || busy} onClick={togglePublish}>{profile?.isPublished?'Unpublish profile':'Publish profile'}</button></div>
+      <div className="market-stat-row profile-status-card"><div><span>Profile visibility</span><b>{profile?.isPublished?'Published':'Private draft'}</b><small>Only this tutor account can edit or publish this profile.</small><div className="profile-completion"><span style={{width:profileCompletionPercent+'%'}}/></div><small>{profileCompletionPercent}% profile completed</small></div><div className="profile-status-actions"><button type="button" className="market-secondary" disabled={!profile?.headline} onClick={()=>setShowOwnPreview(v=>!v)}>{showOwnPreview?'Hide preview':'Preview public profile'}</button><button className="market-primary" disabled={!profile || busy} onClick={togglePublish}>{profile?.isPublished?'Unpublish profile':'Publish profile'}</button></div></div>
+      {showOwnPreview && <section className="own-profile-preview"><div className="own-preview-cover" style={{backgroundImage:`linear-gradient(110deg,#172d4f99,#3157bd55),url("${profile?.photoUrl || tutorCoverImages[0]}")`}}/><div className="own-preview-content"><div className="own-preview-avatar">{profile?.photoUrl?<img src={profile.photoUrl} alt="Your tutor profile"/>:initials(user.name)}</div><span className="market-kicker">STUDENT VIEW PREVIEW</span><h3>{user.name}</h3><b>{profile?.headline || 'Your professional headline will appear here'}</b><p>{profile?.bio || 'Add a short introduction to help students understand your teaching approach.'}</p><div className="modal-subjects">{(profile?.subjects || []).map(subject=><span key={subject}>{subject}</span>)}</div><div className="own-preview-footer"><span>{profile?.location || 'Location not added'}</span><strong>{money(profile?.hourlyRate)} / hour</strong></div></div></section>}
       <form className="market-panel tutor-profile-form" onSubmit={saveProfile}>
         <div className="market-panel-title"><div><h3>Professional introduction</h3><p>Help students understand what you teach and how you can support them.</p></div><span className="market-icon"><GraduationCap/></span></div>
         <label>Professional headline<input value={profileForm.headline} onChange={e=>updateProfile('headline',e.target.value)} placeholder="e.g. Mathematics tutor for O/L and A/L students" required maxLength="100"/></label>
         <label>About your teaching<textarea value={profileForm.bio} onChange={e=>updateProfile('bio',e.target.value)} placeholder="Share your experience, teaching approach and qualifications." rows="4" required maxLength="1200"/></label>
-        <div className="market-form-grid"><label>Subjects (comma separated)<input value={profileForm.subjects} onChange={e=>updateProfile('subjects',e.target.value)} placeholder="Mathematics, Physics, ICT" required/></label><label>Hourly rate (LKR)<input type="number" min="1" max="100000" value={profileForm.hourlyRate} onChange={e=>updateProfile('hourlyRate',e.target.value)} placeholder="2500" required/></label><label>Location<input value={profileForm.location} onChange={e=>updateProfile('location',e.target.value)} placeholder="Colombo"/></label><label>Profile photo URL (optional)<input value={profileForm.photoUrl} onChange={e=>updateProfile('photoUrl',e.target.value)} placeholder="https://..."/></label></div>
+        <div className="market-form-grid"><label>Subjects (comma separated)<input value={profileForm.subjects} onChange={e=>updateProfile('subjects',e.target.value)} placeholder="Mathematics, Physics, ICT" required/></label><label>Hourly rate (LKR)<input type="number" min="1" max="100000" value={profileForm.hourlyRate} onChange={e=>updateProfile('hourlyRate',e.target.value)} placeholder="2500" required/></label><label>Location<input value={profileForm.location} onChange={e=>updateProfile('location',e.target.value)} placeholder="Colombo"/></label><label>Profile photo URL<input type="url" value={profileForm.photoUrl} onChange={e=>updateProfile('photoUrl',e.target.value)} placeholder="Paste a public image URL"/></label></div>
+        <div className="tutor-photo-preview">{profileForm.photoUrl ? <img src={profileForm.photoUrl} alt="Tutor profile preview" onError={e=>{e.currentTarget.src=tutorCoverImages[0];}}/> : <div className="tutor-photo-placeholder"><GraduationCap size={24}/></div>}<div><b>Public profile photo</b><span>This image appears on your tutor card when your profile is published.</span></div></div>
         <fieldset className="market-levels"><legend>Teaching levels</legend>{levels.map(level=><label key={level}><input type="checkbox" checked={profileForm.teachingLevels.includes(level)} onChange={()=>toggleLevel(level)}/>{level}</label>)}</fieldset>
         <div className="market-panel-title availability-title"><div><h3>Weekly availability</h3><p>Add the times when students can request a class.</p></div><button type="button" className="market-secondary" onClick={addAvailability}>+ Add time</button></div>
         {profileForm.availability.map((slot,i)=><div className="availability-row" key={i}><select value={slot.day} onChange={e=>changeAvailability(i,'day',e.target.value)}>{days.map(d=><option key={d}>{d}</option>)}</select><input type="time" value={slot.start} onChange={e=>changeAvailability(i,'start',e.target.value)}/><span>to</span><input type="time" value={slot.end} onChange={e=>changeAvailability(i,'end',e.target.value)}/><button type="button" onClick={()=>removeAvailability(i)} aria-label="Remove time"><X size={16}/></button></div>)}
@@ -176,11 +212,11 @@ export default function Marketplace({ user, section = 'browse' }) {
       </div>
     </section>
     <div className="market-results-head"><div><b>{visibleTutors.length} tutors found</b><span>Profiles published by tutors</span></div><span><Star size={14}/> Review profile details before booking</span></div>
-    <div className="tutor-card-grid">{visibleTutors.map(t=><article className="tutor-card" key={t.id}>
-      <div className="tutor-card-cover"><span className="tutor-level-chip">{t.profile.teachingLevels?.join(' · ')}</span><div className="tutor-avatar">{t.profile.photoUrl?<img src={t.profile.photoUrl} alt={t.name}/>:initials(t.name)}</div></div>
+    <div className="tutor-card-grid">{visibleTutors.map((t,index)=><article className="tutor-card" key={t.id}>
+      <div className="tutor-card-cover" style={{backgroundImage:`linear-gradient(110deg,#172d4f99,#3157bd55),url("${t.profile.photoUrl || tutorCoverImages[index % tutorCoverImages.length]}")`}}><span className="tutor-level-chip">{t.profile.teachingLevels?.join(' · ')}</span><div className="tutor-avatar">{t.profile.photoUrl?<img src={t.profile.photoUrl} alt={t.name} onError={e=>{e.currentTarget.src=tutorCoverImages[0];}}/>:initials(t.name)}</div></div>
       <div className="tutor-card-body"><span className="tutor-subjects">{t.profile.subjects.join(' · ')}</span><h3>{t.name}</h3><p className="tutor-headline">{t.profile.headline}</p><p className="tutor-bio">{t.profile.bio}</p><div className="tutor-meta"><span><MapPin size={13}/>{t.profile.location||'Online'}</span><span><Clock3 size={13}/>{t.profile.availability?.map(a=>a.day.slice(0,3)).filter((v,i,a)=>a.indexOf(v)===i).join(', ')||'Schedule available'}</span></div><div className="tutor-card-footer"><div><small>Hourly rate</small><b>{money(t.profile.hourlyRate)}</b></div><button onClick={()=>{setSelected(t);setBookingForm({day:'',time:'',date:'',durationMinutes:60});}}>View & request <ArrowRight size={15}/></button></div></div>
     </article>)}</div>
     {!visibleTutors.length && <div className="market-empty"><Search/><b>No tutors match these filters</b><span>Try a different subject, level, day or price range.</span></div>}
-    {selected && <div className="market-modal-backdrop" onMouseDown={e=>e.target===e.currentTarget&&setSelected(null)}><section className="market-modal"><button className="market-modal-close" onClick={()=>setSelected(null)}><X/></button><div className="tutor-modal-avatar">{initials(selected.name)}</div><span className="market-kicker">TUTOR PROFILE</span><h2>{selected.name}</h2><h3>{selected.profile.headline}</h3><p>{selected.profile.bio}</p><div className="modal-subjects">{selected.profile.subjects.map(s=><span key={s}>{s}</span>)}</div><div className="modal-availability"><b>Available times</b>{selected.profile.availability.map((a,i)=><span key={i}>{a.day} · {a.start}–{a.end}</span>)}</div><form onSubmit={bookTutor}><b>Request a class</b><label>Preferred date<input type="date" min={new Date().toISOString().slice(0,10)} value={bookingForm.date} onChange={e=>setBookingForm(f=>({...f,date:e.target.value,day:days[new Date(e.target.value+'T12:00:00').getDay()===0?6:new Date(e.target.value+'T12:00:00').getDay()-1]}))} required/></label><label>Preferred start time<input type="time" value={bookingForm.time} onChange={e=>setBookingForm(f=>({...f,time:e.target.value}))} required/></label><label>Duration<select value={bookingForm.durationMinutes} onChange={e=>setBookingForm(f=>({...f,durationMinutes:e.target.value}))}><option value="30">30 minutes</option><option value="60">1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option></select></label><div className="booking-estimate">Estimated class fee <b>{money(selected.profile.hourlyRate*Number(bookingForm.durationMinutes)/60)}</b></div><button className="market-primary" disabled={busy}>{busy?'Sending request…':'Send booking request'}</button></form></section></div>}
+    {selected && <div className="market-modal-backdrop" onMouseDown={e=>e.target===e.currentTarget&&setSelected(null)}><section className="market-modal"><button className="market-modal-close" onClick={()=>setSelected(null)}><X/></button><div className="tutor-modal-avatar">{selected.profile.photoUrl?<img src={selected.profile.photoUrl} alt={selected.name} onError={e=>{e.currentTarget.src=tutorCoverImages[0];}}/>:initials(selected.name)}</div><span className="market-kicker">TUTOR PROFILE</span><h2>{selected.name}</h2><h3>{selected.profile.headline}</h3><p>{selected.profile.bio}</p><div className="modal-subjects">{selected.profile.subjects.map(s=><span key={s}>{s}</span>)}</div><div className="modal-availability"><b>Available times</b>{selected.profile.availability.map((a,i)=><span key={i}>{a.day} · {a.start}–{a.end}</span>)}</div><form onSubmit={bookTutor}><b>Request a class</b><label>Preferred date<input type="date" min={colomboToday()} value={bookingForm.date} onChange={e=>setBookingForm(f=>({...f,date:e.target.value,time:'',day:days[new Date(e.target.value+'T12:00:00').getDay()===0?6:new Date(e.target.value+'T12:00:00').getDay()-1]}))} required/></label><label>Available start time<select value={bookingForm.time} onChange={e=>setBookingForm(f=>({...f,time:e.target.value}))} required disabled={!bookingForm.date || !bookableTimes.length}><option value="">Choose an available time</option>{bookableTimes.map(time=><option key={time} value={time}>{time}</option>)}</select></label>{bookingForm.date && !bookableTimes.length && <p className="booking-slot-note">No available slots match this date and class duration. Please choose another date or duration.</p>}<label>Duration<select value={bookingForm.durationMinutes} onChange={e=>setBookingForm(f=>({...f,durationMinutes:e.target.value,time:''}))}><option value="30">30 minutes</option><option value="60">1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option></select></label><div className="booking-estimate">Estimated class fee <b>{money(selected.profile.hourlyRate*Number(bookingForm.durationMinutes)/60)}</b></div><button className="market-primary" disabled={busy}>{busy?'Sending request…':'Send booking request'}</button></form></section></div>}
   </div>;
 }
