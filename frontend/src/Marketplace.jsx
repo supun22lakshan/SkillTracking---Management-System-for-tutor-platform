@@ -30,8 +30,9 @@ const colomboMinutesNow = () => {
 };
 const availableStartTimes = (availability = [], date, duration) => {
   if (!date) return [];
-  const selectedDate = new Date(date + 'T12:00:00');
-  const weekday = days[selectedDate.getDay() === 0 ? 6 : selectedDate.getDay() - 1];
+  const [year, month, dayOfMonth] = date.split('-').map(Number);
+  const weekdayIndex = new Date(Date.UTC(year, month - 1, dayOfMonth)).getUTCDay();
+  const weekday = days[weekdayIndex === 0 ? 6 : weekdayIndex - 1];
   const toMinutes = value => Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
   const toTime = value => String(Math.floor(value / 60)).padStart(2, '0') + ':' + String(value % 60).padStart(2, '0');
   const today = colomboToday();
