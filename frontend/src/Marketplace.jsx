@@ -57,8 +57,8 @@ export default function Marketplace({ user, section = 'browse' }) {
     else loadDirectory().catch(e=>setError(e.message));
   }, [isTutor, section]);
   useEffect(() => {
-    if (!isTutor) loadDirectory().catch(e=>setError(e.message));
-  }, [filters]);
+    if (!isTutor && !['profile','bookings'].includes(section)) loadDirectory().catch(e=>setError(e.message));
+  }, [filters,section]);
 
   const visibleTutors = useMemo(() => tutors.filter(t => !query || (t.name+' '+(t.profile?.headline||'')+' '+(t.profile?.subjects||[]).join(' ')).toLowerCase().includes(query.toLowerCase())), [tutors,query]);
   const updateProfile = (key,value) => setProfileForm(current=>({...current,[key]:value}));
