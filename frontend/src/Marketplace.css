@@ -6,3 +6,13 @@
 .danger-confirm{display:grid;gap:6px;font-size:9px;font-weight:700;color:#8b5d5a;max-width:340px}.danger-confirm input{height:39px;border:1px solid #eadcda;border-radius:8px;padding:0 10px;font:500 11px 'DM Sans',sans-serif}.market-danger{margin-top:12px;border:0;border-radius:8px;padding:10px 13px;background:#fff0ef;color:#b94f48;font-size:10px;font-weight:800}.market-danger:disabled{opacity:.5}
 
 .market-heading{background-image:linear-gradient(110deg,#183b73e8,#4268dce0),url('https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1400&q=85');background-size:cover;background-position:center}
+
+/* Rich tutor discovery imagery and refined marketplace surfaces */
+.tutor-card-cover{background-image:linear-gradient(105deg,#213a6a77,#4268dc35),url("https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80");background-size:cover;background-position:center}
+.tutor-card{box-shadow:0 8px 24px #1d31500a}
+.tutor-card:hover{box-shadow:0 18px 38px #1d31501b}
+.market-filter-panel,.market-panel{box-shadow:0 10px 30px #1d315008}
+.market-heading{min-height:174px}
+.tutor-avatar{box-shadow:0 5px 16px #1d31502b}
+.tutor-card-footer button:hover,.market-primary:hover{filter:brightness(.96);transform:translateY(-1px)}
+@media(max-width:700px){.market-heading{min-height:150px}}
