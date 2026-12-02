@@ -24,6 +24,8 @@ export default function Marketplace({ user, section = 'browse' }) {
   const [tutors, setTutors] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [profile, setProfile] = useState(null);
+  const [studentProfile, setStudentProfile] = useState({name:'',phone:'',location:'',bio:'',educationLevel:''});
+  const [deletePassword, setDeletePassword] = useState('');
   const [earnings, setEarnings] = useState({ completedClasses:0, total:0 });
   const [selected, setSelected] = useState(null);
   const [bookingForm, setBookingForm] = useState({ day:'', time:'', date:'', durationMinutes:60 });
@@ -38,6 +40,8 @@ export default function Marketplace({ user, section = 'browse' }) {
     const data = await request('/tutors?' + params.toString());
     setTutors(data.tutors || []);
   };
+  const loadStudentBookings = async () => { const data=await request('/bookings'); setBookings(data.bookings||[]); };
+  const loadStudentProfile = async () => { const data=await request('/profile'); setStudentProfile({name:data.profile.name||'',phone:data.profile.phone||'',location:data.profile.location||'',bio:data.profile.bio||'',educationLevel:data.profile.educationLevel||''}); };
   const loadTutorData = async () => {
     const [p,b,e] = await Promise.all([request('/tutor/profile'),request('/bookings'),request('/tutor/earnings')]);
     setProfile(p.profile || null);
@@ -48,8 +52,10 @@ export default function Marketplace({ user, section = 'browse' }) {
   useEffect(() => {
     setError(''); setNotice('');
     if (isTutor) loadTutorData().catch(e=>setError(e.message));
+    else if (section === 'bookings') loadStudentBookings().catch(e=>setError(e.message));
+    else if (section === 'profile') loadStudentProfile().catch(e=>setError(e.message));
     else loadDirectory().catch(e=>setError(e.message));
-  }, [isTutor]);
+  }, [isTutor, section]);
   useEffect(() => {
     if (!isTutor) loadDirectory().catch(e=>setError(e.message));
   }, [filters]);
@@ -61,6 +67,17 @@ export default function Marketplace({ user, section = 'browse' }) {
   const changeAvailability = (index,key,value) => updateProfile('availability',profileForm.availability.map((slot,i)=>i===index?{...slot,[key]:value}:slot));
   const removeAvailability = index => updateProfile('availability',profileForm.availability.filter((_,i)=>i!==index));
 
+  async function saveStudentProfile(e) {
+    e.preventDefault(); setBusy(true); setError(''); setNotice('');
+    try { const data=await request('/profile',{method:'PUT',body:JSON.stringify(studentProfile)}); setStudentProfile(current=>({...current,...data.profile})); setNotice('Your profile has been updated.'); }
+    catch(e) { setError(e.message); } finally { setBusy(false); }
+  }
+  async function closeAccount() {
+    if (!deletePassword || !window.confirm('Close your SkillTracking account permanently? This cannot be undone.')) return;
+    setBusy(true); setError('');
+    try { await request('/profile',{method:'DELETE',body:JSON.stringify({password:deletePassword})}); localStorage.removeItem(tokenKey); window.location.reload(); }
+    catch(e) { setError(e.message); } finally { setBusy(false); }
+  }
   async function saveProfile(e) {
     e.preventDefault(); setBusy(true); setError(''); setNotice('');
     try {
@@ -86,9 +103,31 @@ export default function Marketplace({ user, section = 'browse' }) {
   }
   async function updateBooking(id,status) {
     setBusy(true); setError(''); setNotice('');
-    try { await request('/bookings/'+id,{method:'PATCH',body:JSON.stringify({status})}); await loadTutorData(); setNotice('Class booking updated.'); }
+    try { await request('/bookings/'+id,{method:'PATCH',body:JSON.stringify({status})}); if(isTutor) await loadTutorData(); else await loadStudentBookings(); setNotice('Class booking updated.'); }
     catch(e) { setError(e.message); } finally { setBusy(false); }
   }
+
+  if (!isTutor && section === 'profile') return <div className="market-page">
+    <div className="market-heading"><div><span className="market-kicker">STUDENT ACCOUNT</span><h2>Manage your profile.</h2><p>Keep your learning information up to date.</p></div><div className="market-heading-icon"><GraduationCap/></div></div>
+    {error && <div className="market-alert error">{error}<button onClick={()=>setError('')}><X size={15}/></button></div>}
+    {notice && <div className="market-alert success">{notice}<button onClick={()=>setNotice('')}><X size={15}/></button></div>}
+    <form className="market-panel tutor-profile-form" onSubmit={saveStudentProfile}>
+      <div className="market-panel-title"><div><h3>Personal information</h3><p>Your account details and learning context.</p></div></div>
+      <div className="market-form-grid"><label>Full name<input value={studentProfile.name} onChange={e=>setStudentProfile(p=>({...p,name:e.target.value}))} required minLength="2"/></label><label>Email address<input value={user.email} disabled/></label><label>Phone number<input value={studentProfile.phone} onChange={e=>setStudentProfile(p=>({...p,phone:e.target.value}))} placeholder="Optional"/></label><label>Location<input value={studentProfile.location} onChange={e=>setStudentProfile(p=>({...p,location:e.target.value}))} placeholder="City or district"/></label><label>Education level<input value={studentProfile.educationLevel} onChange={e=>setStudentProfile(p=>({...p,educationLevel:e.target.value}))} placeholder="School / University / Master's"/></label></div>
+      <label>Learning goals<textarea rows="4" value={studentProfile.bio} onChange={e=>setStudentProfile(p=>({...p,bio:e.target.value}))} placeholder="Tell tutors what you are currently learning and what support you need."/></label>
+      <div className="market-form-actions"><button className="market-primary" disabled={busy}>{busy?'Saving…':'Save profile'}</button></div>
+    </form>
+    <section className="market-panel"><div className="market-panel-title"><div><h3>Close account</h3><p>This permanently removes your account and associated learning records and class bookings.</p></div></div><label className="danger-confirm">Current password<input type="password" value={deletePassword} onChange={e=>setDeletePassword(e.target.value)} placeholder="Enter password to confirm"/></label><button className="market-danger" onClick={closeAccount} disabled={busy||!deletePassword}>Permanently close account</button></section>
+  </div>;
+
+  if (!isTutor && section === 'bookings') return <div className="market-page">
+    <div className="market-heading"><div><span className="market-kicker">YOUR LEARNING SCHEDULE</span><h2>My class requests.</h2><p>Keep track of tutor requests and upcoming classes.</p></div><div className="market-heading-icon"><CalendarDays/></div></div>
+    {error && <div className="market-alert error">{error}<button onClick={()=>setError('')}><X size={15}/></button></div>}
+    {notice && <div className="market-alert success">{notice}<button onClick={()=>setNotice('')}><X size={15}/></button></div>}
+    <section className="market-panel"><div className="market-panel-title"><div><h3>Bookings</h3><p>Requests remain pending until the tutor responds.</p></div></div>
+      {bookings.length ? bookings.map(b=><article className="booking-row" key={b.id}><div className="booking-avatar">{initials(b.tutorName)}</div><div className="booking-details"><b>{b.tutorName}</b><span>{b.subject} · {new Date(b.scheduledAt).toLocaleString()}</span><small>{b.durationMinutes} minutes · {money(b.agreedRate)}</small></div><span className={'booking-status '+b.status}>{b.status}</span>{['pending','accepted'].includes(b.status)&&<div className="booking-actions"><button className="text-danger" onClick={()=>updateBooking(b.id,'cancelled')} disabled={busy}>Cancel request</button></div>}</article>) : <div className="market-empty"><CalendarDays/><b>No class requests yet</b><span>Find a tutor and send a class request to see it here.</span></div>}
+    </section>
+  </div>;
 
   if (isTutor && section !== 'browse') return <div className="market-page">
     <div className="market-heading"><div><span className="market-kicker">TUTOR STUDIO</span><h2>{section === 'classes' ? 'Classes & earnings' : 'Your tutor profile'}</h2><p>Manage your teaching presence and keep track of your classes.</p></div><div className="market-heading-icon"><GraduationCap/></div></div>
