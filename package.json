@@ -1,17 +1,23 @@
 {
-  "name": "skilltracking-demo",
-  "version": "1.0.0",
+  "name": "skilltracking-platform",
+  "version": "2.0.0",
   "private": true,
-  "description": "Portfolio demo for tutor discovery and student skill progress tracking",
+  "description": "Full-stack student skill assessment and learning progress platform",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node --check public/app.js"
+    "dev": "node --watch server.js",
+    "check": "node --check server.js && node --check public/app.js && node --check lib/assessment.js",
+    "test": "node --test"
   },
-  "engines": {
-    "node": ">=20"
-  },
+  "engines": { "node": ">=20" },
   "dependencies": {
-    "express": "^4.21.2"
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.5"
   }
 }
