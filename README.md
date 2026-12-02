@@ -12,7 +12,12 @@ SkillTracking is a full-stack learning platform concept that helps students meas
 - Persistent assessment history and topic-level progress summaries.
 - Learning activity records and CSV export of student results.
 - Tutor codes that allow students to link their accounts and share progress with that tutor.
-- Responsive React student and tutor workspaces.
+- Tutor discovery directory with subject, study-level, availability-day and hourly-rate filters.
+- Tutor profiles with teaching subjects, qualifications/levels, weekly availability and LKR hourly rates.
+- Student class requests, tutor acceptance/cancellation and completed-class records.
+- Tutor earnings summaries calculated from completed classes (not live payment processing).
+- Student and tutor profile management, plus student booking management.
+- Responsive React student, tutor and marketplace workspaces.
 
 ## Technology
 - Frontend: React, Vite, Tailwind CSS v4 and Lucide icons
@@ -61,6 +66,10 @@ npm run dev
 ```
 
 Vite proxies `/api` requests to `http://localhost:5000` by default. Set `API_PROXY_TARGET` if the local backend runs elsewhere. Open the Vite URL shown in the terminal.
+
+## Tutoring marketplace scope
+
+The tutoring marketplace supports public tutor discovery, profile publishing, student booking requests, tutor booking management and estimated earnings based on completed class records. The earnings view is a record-keeping estimate only: it does not process payments, hold funds or issue tutor payouts. Tutor profile publication is self-managed and does not represent independent qualification verification.
 
 ## Assessment engine
 The initial question bank contains sample multiple-choice questions across ICT, Programming, Database Fundamentals and Mathematics. The assessment generator selects questions by subject, topic and requested level. Results are automatically marked and mapped to an achieved level. Expand and review the question bank before using this as a real educational assessment system; the included questions are demonstration content, not a validated examination standard.
