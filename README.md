@@ -12,33 +12,55 @@ SkillTracking is a full-stack learning platform concept that helps students meas
 - Persistent assessment history and topic-level progress summaries.
 - Learning activity records and CSV export of student results.
 - Tutor codes that allow students to link their accounts and share progress with that tutor.
-- Responsive student and tutor workspaces.
+- Responsive React student and tutor workspaces.
 
 ## Technology
-- Frontend: HTML5, CSS3 and vanilla JavaScript
+- Frontend: React, Vite, Tailwind CSS v4 and Lucide icons
 - Backend: Node.js and Express
 - Database: MongoDB Atlas with Mongoose
 - Security: bcrypt password hashing, JWT authentication, Helmet and rate limiting
-- Hosting: Render Web Service
+- Hosting: Vercel (frontend) and Render (backend)
+
+## Frontend deployment – Vercel
+Import this personal fork into Vercel and configure:
+- **Root Directory:** `frontend`
+- **Framework Preset:** Vite
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
+- **Install Command:** `npm install`
+
+The `frontend/vercel.json` file rewrites `/api/*` requests to the Render backend:
+`https://skilltracking-fullstack.onrender.com`.
+No database credentials or JWT secrets belong in Vercel frontend environment variables. Keep `MONGODB_URI` and `JWT_SECRET` only in the Render backend environment.
+
+## Backend deployment – Render
+The backend service uses the repository root:
+- Build command: `npm install`
+- Start command: `npm start`
+- Health check path: `/api/health`
+- Environment variables: `NODE_ENV=production`, `MONGODB_URI`, and `JWT_SECRET`
+
+Create a MongoDB Atlas database and allow the Render service to connect before deploying. Use a strong, unique JWT secret. Never commit real credentials to GitHub. The service intentionally refuses to start if required database or JWT configuration is missing.
 
 ## Run locally
 Requirements: Node.js 20+ and MongoDB Atlas or a local MongoDB instance.
+
+Backend:
 ```bash
 npm install
 cp .env.example .env
 # Set MONGODB_URI and JWT_SECRET in .env
 npm start
 ```
-Open `http://localhost:5000`. API health is available at `/api/health`.
 
-## Render deployment
-Connect this personal fork to a Render Web Service and select the `full-stack-platform` branch.
-- Build command: `npm install`
-- Start command: `npm start`
-- Environment variables: `NODE_ENV=production`, `MONGODB_URI`, and `JWT_SECRET`
-- Health check path: `/api/health`
+Frontend (in a second terminal):
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-Create a MongoDB Atlas database and allow the Render service to connect before deploying. Use a strong, unique JWT secret. Never commit real credentials to GitHub. The service intentionally refuses to start if required database or JWT configuration is missing.
+Vite proxies `/api` requests to `http://localhost:5000` by default. Set `API_PROXY_TARGET` if the local backend runs elsewhere. Open the Vite URL shown in the terminal.
 
 ## Assessment engine
 The initial question bank contains sample multiple-choice questions across ICT, Programming, Database Fundamentals and Mathematics. The assessment generator selects questions by subject, topic and requested level. Results are automatically marked and mapped to an achieved level. Expand and review the question bank before using this as a real educational assessment system; the included questions are demonstration content, not a validated examination standard.
