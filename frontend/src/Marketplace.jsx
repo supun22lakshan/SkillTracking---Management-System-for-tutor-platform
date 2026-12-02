@@ -87,6 +87,12 @@ export default function Marketplace({ user, section = 'browse' }) {
       setNotice('Your tutor profile has been saved.');
     } catch(e) { setError(e.message); } finally { setBusy(false); }
   }
+  async function deleteTutorProfile() {
+    if (!window.confirm('Remove your public tutor profile? Your booking history will remain.')) return;
+    setBusy(true); setError(''); setNotice('');
+    try { await request('/tutor/profile',{method:'DELETE'}); setProfile(null); setProfileForm({headline:'',bio:'',subjects:'',teachingLevels:[],hourlyRate:'',location:'',photoUrl:'',availability:[]}); setNotice('Your tutor profile has been removed from the directory.'); }
+    catch(e) { setError(e.message); } finally { setBusy(false); }
+  }
   async function togglePublish() {
     setBusy(true); setError(''); setNotice('');
     try {
@@ -143,7 +149,7 @@ export default function Marketplace({ user, section = 'browse' }) {
         <fieldset className="market-levels"><legend>Teaching levels</legend>{levels.map(level=><label key={level}><input type="checkbox" checked={profileForm.teachingLevels.includes(level)} onChange={()=>toggleLevel(level)}/>{level}</label>)}</fieldset>
         <div className="market-panel-title availability-title"><div><h3>Weekly availability</h3><p>Add the times when students can request a class.</p></div><button type="button" className="market-secondary" onClick={addAvailability}>+ Add time</button></div>
         {profileForm.availability.map((slot,i)=><div className="availability-row" key={i}><select value={slot.day} onChange={e=>changeAvailability(i,'day',e.target.value)}>{days.map(d=><option key={d}>{d}</option>)}</select><input type="time" value={slot.start} onChange={e=>changeAvailability(i,'start',e.target.value)}/><span>to</span><input type="time" value={slot.end} onChange={e=>changeAvailability(i,'end',e.target.value)}/><button type="button" onClick={()=>removeAvailability(i)} aria-label="Remove time"><X size={16}/></button></div>)}
-        <div className="market-form-actions"><button className="market-primary" disabled={busy}>{busy?'Saving…':'Save tutor profile'}</button></div>
+        <div className="market-form-actions"><button type="button" className="market-danger" onClick={deleteTutorProfile} disabled={busy}>Remove tutor profile</button><button className="market-primary" disabled={busy}>{busy?'Saving…':'Save tutor profile'}</button></div>
       </form>
     </> : <>
       <div className="market-earnings-grid"><article><span><Wallet size={17}/> Estimated earnings</span><b>{money(earnings.total)}</b><small>From completed classes only</small></article><article><span><CalendarDays size={17}/> Completed classes</span><b>{earnings.completedClasses}</b><small>Recorded in SkillTracking</small></article><article><span><Users size={17}/> Total requests</span><b>{bookings.length}</b><small>All class booking requests</small></article></div>
