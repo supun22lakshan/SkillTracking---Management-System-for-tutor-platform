@@ -136,7 +136,14 @@ function AppShell({ user, onLogout }) {
   const topics = useMemo(() => catalog.topics.filter(t => !assessmentForm.subject || catalog.subjects.includes(assessmentForm.subject) && (assessmentForm.subject === 'ICT' ? t === 'Computer Fundamentals' : assessmentForm.subject === 'Programming' ? t === 'Programming Logic' : assessmentForm.subject === 'Database' ? t === 'Database Fundamentals' : assessmentForm.subject === 'Mathematics' ? t === 'Algebra' : true)), [catalog, assessmentForm.subject]);
 
   useEffect(() => { loadOverview(); api('/catalog').then(setCatalog).catch(() => {}); }, []);
-  useEffect(() => { if (view === 'progress') loadProgress(); if (view === 'tutor') loadTutor(); }, [view]);
+  useEffect(() => {
+    if (view === 'progress') loadProgress();
+    if (view === 'tutor') loadTutor();
+    if (view === 'overview' && !isStudent) {
+      loadTutor();
+      api('/tutor/profile').then(data => setTutorProfile(data.profile || null)).catch(e => setError(e.message));
+    }
+  }, [view, isStudent]);
 
   async function loadOverview() {
     if (isStudent) { try { setProgress(await api('/progress')); } catch (e) { setError(e.message); } }
