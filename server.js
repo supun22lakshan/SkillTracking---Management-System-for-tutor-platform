@@ -156,7 +156,7 @@ app.get('/api/tutors',async(req,res,next)=>{try{
  if(subject)query['tutorProfile.subjects']={$regex:String(subject),$options:'i'};
  if(level)query['tutorProfile.teachingLevels']=String(level);
  if(day)query['tutorProfile.availability']={$elemMatch:{day:String(day)}};
- if(minPrice||maxPrice)query['tutorProfile.hourlyRate']={...(minPrice?{$gte:Math.max(0,Number(minPrice))}:{}),...(maxPrice?{$lte:Math.max(0,Number(maxPrice))}:{})};
+ if(minPrice||maxPrice){const min=Number(minPrice),max=Number(maxPrice);if((minPrice&&(!Number.isFinite(min)||min<0))||(maxPrice&&(!Number.isFinite(max)||max<0))||(minPrice&&maxPrice&&min>max))return res.status(400).json({message:'Enter a valid tutor price range.'});query['tutorProfile.hourlyRate']={...(minPrice?{$gte:min}:{}),...(maxPrice?{$lte:max}:{})};}
  const tutors=await User.find(query).select('name tutorProfile').limit(60).lean();
  res.json({tutors:tutors.map(t=>({id:t._id,name:t.name,profile:t.tutorProfile}))});
 }catch(e){next(e);}});
@@ -192,8 +192,11 @@ app.post('/api/bookings',auth,role('student'),async(req,res,next)=>{try{
  const day=parts.find(p=>p.type==='weekday')?.value,time=parts.find(p=>p.type==='hour')?.value+':'+parts.find(p=>p.type==='minute')?.value;
  const slot=tutor.tutorProfile.availability.find(a=>a.day===day&&a.start<=time&&a.end>=time);
  if(!slot)return res.status(400).json({message:'The selected time is outside this tutor’s published availability.'});
- const overlap=await Booking.exists({tutor:tutor._id,status:{$in:['pending','accepted']},scheduledAt:{$gte:new Date(when.getTime()-120*60000),$lte:new Date(when.getTime()+120*60000)}});
- if(overlap)return res.status(409).json({message:'This tutor may already have a request around that time. Please choose another slot.'});
+ const minutes=value=>Number(value.slice(0,2))*60+Number(value.slice(3));
+ if(minutes(time)+duration>minutes(slot.end))return res.status(400).json({message:'The selected class duration extends beyond the tutor’s available time slot.'});
+ const nearby=await Booking.find({tutor:tutor._id,status:{$in:['pending','accepted']},scheduledAt:{$lt:new Date(when.getTime()+duration*60000),$gt:new Date(when.getTime()-120*60000)}}).select('scheduledAt durationMinutes');
+ const overlap=nearby.some(b=>when.getTime()<b.scheduledAt.getTime()+b.durationMinutes*60000&&b.scheduledAt.getTime()<when.getTime()+duration*60000);
+ if(overlap)return res.status(409).json({message:'This tutor already has a class request during that time. Please choose another slot.'});
  const booking=await Booking.create({student:req.user._id,tutor:tutor._id,subject:String(subject).trim(),scheduledAt:when,durationMinutes:duration,agreedRate:Math.round(tutor.tutorProfile.hourlyRate*duration/60)});
  res.status(201).json({booking:{id:booking._id,status:booking.status}});
 }catch(e){next(e);}});
