@@ -1,76 +1,61 @@
 # SkillTracking – Tutor Discovery & Learning Progress Platform
 
-A team-based academic web application concept designed to help students discover suitable tutors and keep track of their learning progress.
+A collaborative university project concept, presented here through a separate, interactive portfolio demonstration.
 
-SkillTracking brings together tutor discovery, tutor profile management, and student skill-progress tracking in one platform. The project focuses on STEM and ICT learning, with tutor search options based on subject, teaching level, availability, and hourly price.
+SkillTracking explores how tutor discovery can be combined with student skill assessment and learning-progress records. The deployment demo provides a responsive tutor directory, filters, skill-level assessment form and a learning activity tracker.
 
-> **Project type:** Collaborative university team project  
-> **Status:** Academic prototype / development snapshot  
-> **Original repository:** [IT24100734/SkillTracking---Management-System-for-tutor-platform](https://github.com/IT24100734/SkillTracking---Management-System-for-tutor-platform)
+> **Demo scope:** This branch is a lightweight portfolio demo. Assessment and activity entries are stored in the visitor's browser using local storage. It does not provide production accounts, server-side student records, real tutor bookings, or a persistent shared database. Do not enter personal or sensitive information.
 
-## Project Objectives
+## Live demo
 
-- Make it easier for students to find tutors who match their learning needs.
-- Give tutors a way to maintain their professional profiles and subject information.
-- Provide a basic way to record completed lessons and monitor learning progress.
-- Explore how a web application can connect tutor discovery with student progress information.
+The live URL will be added after deployment and verification.
 
-## Main Modules
+## Features in this demo
 
-### 1. Tutor Discovery
-- Browse tutor information for STEM and ICT subjects.
-- Search by subject.
-- Filter tutor records by teaching level, availability, and maximum hourly price.
-- View tutor profile details such as qualifications, experience, and subject expertise.
+- Browse sample tutor profiles.
+- Filter sample tutors by subject, teaching level, availability and hourly fee.
+- Record a self-assessed skill level for a learning topic.
+- Add notes to assessment records.
+- Record completed learning activities.
+- Review topic counts and a simple average skill-level indicator.
+- Responsive layout for desktop and mobile.
 
-### 2. Tutor Profile Management
-- Create tutor profile records.
-- Update tutor details, qualifications, subjects, and pricing information.
-- Remove tutor profile records.
+## Technology
 
-### 3. Student Skill Tracking
-- Retrieve student progress information.
-- Record completed lessons.
-- Maintain lesson history and basic skill-improvement information.
+- HTML5 and CSS3
+- Vanilla JavaScript
+- Browser local storage for demo-only records
+- Node.js and Express for static hosting and a health-check endpoint
+- Render deployment blueprint
 
-### 4. User and Course Modules
-- Includes authentication-related controller code for registration and login.
-- Includes course-management controller operations for retrieving, creating, updating, and deleting course records.
+## Run locally
 
-## Technology Stack
+Requirements: Node.js 20 or newer.
 
-| Area | Technologies |
-| --- | --- |
-| Frontend | HTML, Bootstrap 5 |
-| Backend | JavaScript, Node.js, Express.js |
-| Database / ODM | MongoDB, Mongoose |
-| Authentication-related code | JSON Web Tokens (JWT) |
-| Version control | Git, GitHub |
+```bash
+npm install
+npm start
+```
 
-## Repository Contents
+Open [http://localhost:5000](http://localhost:5000). Check the server health endpoint at [http://localhost:5000/api/health](http://localhost:5000/api/health).
 
-The repository currently includes:
-- HTML pages for the landing page, tutor discovery interface, tutor profile, and student/tutor dashboards.
-- JavaScript modules for tutor and progress data operations.
-- Backend controller code for authentication and course management.
+## Deploy on Render
 
-The repository is an academic development snapshot. The current files do not include a complete, verified deployment configuration or a documented one-command local setup. Some interface pages also contain sample display data.
+This repository includes a `render.yaml` blueprint. Create a new Render Web Service from this personal fork and select the `deployment-preparation` branch. Render uses `npm install` to build and `npm start` to launch the app. The service health check is `/api/health`.
 
-## Team Project & Contribution
+No database credentials or production secrets are required for this demo.
 
-SkillTracking was developed as a collaborative university project. The repository is maintained here as a fork of the original team repository so that the upstream source and project history remain visible.
+## Academic project and attribution
 
-**Individual contribution:** This section should describe only the tasks personally completed by the repository owner. Team-wide features listed above should not be presented as individual work unless they were personally implemented.
+SkillTracking originated as a **collaborative university team project**. This repository is a personal fork of the original team repository; the upstream project and its contributors retain credit for the collaborative work.
 
-## Running the Project
+- Original team repository: [IT24100734/SkillTracking---Management-System-for-tutor-platform](https://github.com/IT24100734/SkillTracking---Management-System-for-tutor-platform)
+- Personal fork: [supun22lakshan/SkillTracking---Management-System-for-tutor-platform](https://github.com/supun22lakshan/SkillTracking---Management-System-for-tutor-platform)
 
-A complete local setup guide is not provided in the current repository snapshot. Before running the backend, the required Node.js dependencies, MongoDB connection settings, and model files must be available and configured. Do not use production credentials or commit secrets to the repository.
+### Individual contribution
 
-## Project Links
+The repository owner’s confirmed contribution to the university project included student skill measurement, preparing assessment test papers based on students’ skill levels, and tracking student skills and progress. The original team project should be credited as collaborative work; this personal deployment demo is maintained separately on the `deployment-preparation` branch.
 
-- **Personal GitHub fork:** [SkillTracking repository](https://github.com/supun22lakshan/SkillTracking---Management-System-for-tutor-platform)
-- **Original team repository:** [IT24100734 – SkillTracking](https://github.com/IT24100734/SkillTracking---Management-System-for-tutor-platform)
+## Branch information
 
----
-
-*This repository is a personal fork of a collaborative academic project. Credit for team-developed work remains with the original project contributors.*
+This portfolio demo is developed on `deployment-preparation`. It does not change the original university repository or merge changes into the upstream project.
