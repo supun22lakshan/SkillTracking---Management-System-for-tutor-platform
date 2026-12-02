@@ -4,3 +4,5 @@
 @media(max-width:420px){.market-filter-grid{grid-template-columns:1fr}.market-levels{display:grid;gap:10px}}
 
 .danger-confirm{display:grid;gap:6px;font-size:9px;font-weight:700;color:#8b5d5a;max-width:340px}.danger-confirm input{height:39px;border:1px solid #eadcda;border-radius:8px;padding:0 10px;font:500 11px 'DM Sans',sans-serif}.market-danger{margin-top:12px;border:0;border-radius:8px;padding:10px 13px;background:#fff0ef;color:#b94f48;font-size:10px;font-weight:800}.market-danger:disabled{opacity:.5}
+
+.market-heading{background-image:linear-gradient(110deg,#183b73e8,#4268dce0),url('https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1400&q=85');background-size:cover;background-position:center}
