@@ -1,100 +1,18 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="SkillTracking demo for tutor discovery, student skill assessment and learning progress tracking.">
-  <title>SkillTracking | Learn with direction</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
-  <script src="/app.js" defer></script>
-</head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Measure student skills, generate level-based assessments and track learning progress."><title>SkillTracking | Measure. Learn. Improve.</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css"><script src="/app.js" defer></script></head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#home"><span class="brand-mark">S</span> SkillTracking</a>
-    <nav aria-label="Main navigation">
-      <a href="#tutors">Find tutors</a>
-      <a href="#assessment">Skill assessment</a>
-      <a href="#progress">My progress</a>
-    </nav>
-    <span class="demo-pill">Interactive demo</span>
-  </header>
-
-  <main>
-    <section class="hero" id="home">
-      <div class="hero-copy">
-        <span class="eyebrow">A clearer path to better learning</span>
-        <h1>Know your skills.<br><span>Grow with purpose.</span></h1>
-        <p>Explore tutors, record your current skill level and follow your learning progress in one simple place.</p>
-        <div class="hero-actions">
-          <a class="button primary" href="#assessment">Start a skill check</a>
-          <a class="button secondary" href="#tutors">Explore tutors</a>
-        </div>
-        <p class="microcopy">Portfolio demonstration · Sample information · No account required</p>
-      </div>
-      <div class="hero-panel">
-        <div class="panel-top"><span>Learning snapshot</span><span class="live-dot">DEMO</span></div>
-        <div class="snapshot-score"><strong id="hero-score">—</strong><span>average skill level</span></div>
-        <div class="progress-track"><span id="hero-progress"></span></div>
-        <div class="snapshot-foot"><span id="hero-topics">0 topics assessed</span><span>Keep learning</span></div>
-        <div class="mini-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      </div>
-    </section>
-
-    <section class="section" id="tutors">
-      <div class="section-heading">
-        <div><span class="eyebrow">Tutor discovery</span><h2>Find a tutor who fits</h2><p>Filter the sample tutor directory by subject, level and hourly fee.</p></div>
-        <span class="count-label" id="tutor-count">3 tutors</span>
-      </div>
-      <div class="filters">
-        <label>Subject<input id="subject-filter" type="search" placeholder="e.g. ICT"></label>
-        <label>Teaching level<select id="level-filter"><option value="">Any level</option><option>School</option><option>University</option></select></label>
-        <label>Availability<select id="availability-filter"><option value="">Any time</option><option>Morning</option><option>Evening</option></select></label>
-        <label>Max. hourly fee (Rs.)<input id="price-filter" type="number" min="0" placeholder="No limit"></label>
-        <button class="button primary filter-button" id="filter-button" type="button">Apply filters</button>
-      </div>
-      <div class="tutor-grid" id="tutor-list" aria-live="polite"></div>
-    </section>
-
-    <section class="section assessment-section" id="assessment">
-      <div class="section-heading">
-        <div><span class="eyebrow">Skill measurement</span><h2>Check your current level</h2><p>Choose a topic and record a self-assessed level. This demo stores entries in this browser only.</p></div>
-      </div>
-      <form class="assessment-card" id="assessment-form">
-        <label>Learning topic<input id="topic-input" required maxlength="60" placeholder="e.g. Database Management"></label>
-        <label>Current skill level<select id="level-input" required><option value="">Choose your level</option><option value="Beginner">Beginner</option><option value="Developing">Developing</option><option value="Proficient">Proficient</option><option value="Advanced">Advanced</option></select></label>
-        <label>Assessment note<textarea id="note-input" maxlength="240" rows="2" placeholder="What can you do well, and what should you practise?"></textarea></label>
-        <button class="button primary" type="submit">Save assessment</button>
-        <p class="form-message" id="assessment-message" role="status"></p>
-      </form>
-    </section>
-
-    <section class="section" id="progress">
-      <div class="section-heading">
-        <div><span class="eyebrow">Learning progress</span><h2>Your skill tracker</h2><p>Review saved assessments and record completed learning activities.</p></div>
-        <button class="button secondary small-button" id="reset-demo" type="button">Reset demo data</button>
-      </div>
-      <div class="stats-grid">
-        <article class="stat-card"><span>Topics assessed</span><strong id="topic-count">0</strong></article>
-        <article class="stat-card"><span>Learning activities</span><strong id="lesson-count">0</strong></article>
-        <article class="stat-card"><span>Average skill level</span><strong id="average-level">—</strong></article>
-      </div>
-      <div class="progress-layout">
-        <div class="list-card"><div class="card-heading"><h3>Assessment history</h3><span>Saved on this device</span></div><div id="assessment-list" class="assessment-list"></div></div>
-        <form class="lesson-card" id="lesson-form">
-          <h3>Record a learning activity</h3>
-          <p>Keep a simple record of lessons or practice sessions you complete.</p>
-          <label>Activity name<input id="lesson-input" required maxlength="80" placeholder="e.g. SQL practice session"></label>
-          <button class="button primary" type="submit">Add activity</button>
-          <p class="form-message" id="lesson-message" role="status"></p>
-        </form>
-      </div>
-      <div class="notice"><strong>Demo data notice</strong><p>Assessments and activity records use browser local storage. They are not sent to a server, shared between devices, or protected by user accounts. Do not enter personal or sensitive information.</p></div>
-    </section>
-  </main>
-
-  <footer><a class="brand" href="#home"><span class="brand-mark">S</span> SkillTracking</a><p>Academic team-project concept · Personal deployment demo</p><a href="https://github.com/IT24100734/SkillTracking---Management-System-for-tutor-platform" target="_blank" rel="noreferrer">Original team repository</a></footer>
-</body>
-</html>
+<header class="topbar"><a class="brand" href="#home"><span class="brand-mark">S</span>SkillTracking</a><nav><a href="#features">Platform</a><a href="#how">How it works</a></nav><div class="nav-actions"><button class="btn btn-ghost" data-open-auth="login">Log in</button><button class="btn btn-primary" data-open-auth="register">Get started</button></div></header>
+<main><section class="hero" id="home"><div class="hero-copy"><span class="eyebrow">A smarter way to understand learning</span><h1>Measure your skills.<br><em>Build your future.</em></h1><p>Take structured assessments, discover your current skill level and turn every learning activity into measurable progress.</p><div class="hero-actions"><button class="btn btn-primary btn-large" data-open-auth="register">Create your account →</button><a class="btn btn-ghost btn-large" href="#how">Explore the platform</a></div><div class="hero-note">● Student and tutor workspaces · Secure accounts · Progress history</div></div><div class="hero-visual"><div class="visual-glow"></div><div class="score-card"><div class="score-head"><span>Learning overview</span><span class="status">● SKILL LEVELS</span></div><div class="score-number">04<span> skill levels</span></div><div class="level-stack"><div><i class="l1"></i>Beginner</div><div><i class="l2"></i>Developing</div><div><i class="l3"></i>Proficient</div><div><i class="l4"></i>Advanced</div></div><div class="score-foot">Measure · Assess · Improve <b>↗</b></div></div><div class="floating-card"><span class="float-icon">✓</span><div><b>Skill assessment</b><small>Instant feedback and review</small></div></div></div></section>
+<div class="trust-strip"><span>THE LEARNING CYCLE</span><b>Measure</b> → <b>Assess</b> → <b>Understand</b> → <b>Improve</b></div>
+<section class="section" id="features"><div class="section-heading"><span class="eyebrow">ONE CONNECTED PLATFORM</span><h2>Turn learning into visible progress.</h2><p>Tools for students to understand their strengths and tutors to guide development.</p></div><div class="feature-grid"><article class="feature-card"><span class="feature-icon">◎</span><h3>Skill measurement</h3><p>Choose a subject, topic and current level to complete a structured assessment.</p></article><article class="feature-card"><span class="feature-icon purple">▤</span><h3>Level-based test papers</h3><p>Generate quizzes from a question bank, then review answers and explanations.</p></article><article class="feature-card"><span class="feature-icon green">↗</span><h3>Progress tracking</h3><p>Keep assessment history, compare topic scores and export results.</p></article><article class="feature-card"><span class="feature-icon orange">♧</span><h3>Tutor workspace</h3><p>Link student accounts with a tutor code and review shared progress.</p></article></div></section>
+<section class="how-section" id="how"><div class="section-heading"><span class="eyebrow">SIMPLE LEARNING WORKFLOW</span><h2>From your first assessment to your next milestone.</h2></div><div class="steps"><article><span>01</span><h3>Create an account</h3><p>Register as a student or tutor.</p></article><article><span>02</span><h3>Choose a skill</h3><p>Select subject, topic and current level.</p></article><article><span>03</span><h3>Review your result</h3><p>See your score, achieved level and explanations.</p></article><article><span>04</span><h3>Track improvement</h3><p>Build a history of assessments and practice.</p></article></div></section>
+<section class="cta"><div><span class="eyebrow">START WITH WHAT YOU KNOW</span><h2>Your learning journey deserves a clear direction.</h2><p>Create an account and take your first skill assessment.</p></div><button class="btn btn-light btn-large" data-open-auth="register">Join SkillTracking →</button></section></main>
+<footer><a class="brand" href="#home"><span class="brand-mark">S</span>SkillTracking</a><p>Student skill assessment and learning progress platform.</p><span>Academic team-project portfolio implementation</span></footer>
+<div class="modal-backdrop hidden" id="auth-modal"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button class="modal-close" id="close-auth" aria-label="Close">×</button><span class="eyebrow">WELCOME TO SKILLTRACKING</span><h2 id="auth-title">Create your account</h2><p id="auth-subtitle">Choose your workspace and get started.</p><form id="auth-form"><div id="name-field"><label>Full name<input id="auth-name" autocomplete="name" minlength="2" maxlength="80" placeholder="Your name"></label></div><label>Email address<input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<input id="auth-password" type="password" minlength="8" required placeholder="At least 8 characters"></label><div id="role-field"><label>Account type<select id="auth-role"><option value="student">Student</option><option value="tutor">Tutor</option></select></label></div><button class="btn btn-primary btn-full" id="auth-submit" type="submit">Create account</button><p class="form-error" id="auth-error" role="alert"></p></form><p class="switch-auth" id="switch-auth">Already registered? <button type="button" data-open-auth="login">Log in</button></p></section></div>
+<div class="app-shell hidden" id="workspace"><header class="app-topbar"><a class="brand" href="#"><span class="brand-mark">S</span>SkillTracking</a><div class="user-menu"><span id="welcome-user"></span><span class="role-chip" id="role-chip"></span><button class="btn btn-ghost" id="logout">Log out</button></div></header><div class="workspace-layout"><aside class="sidebar"><span class="side-label">WORKSPACE</span><button class="side-link active" data-view="overview">▦ Overview</button><button class="side-link" data-view="assessment" id="assessment-nav">◎ Skill assessment</button><button class="side-link" data-view="progress" id="progress-nav">↗ My progress</button><button class="side-link hidden" data-view="tutor" id="tutor-nav">♧ Tutor dashboard</button><div class="side-help"><b>Learning tip</b><p>Short, regular assessments help you understand what to practise next.</p></div></aside><div class="workspace-main">
+<section class="view active" id="view-overview"><div class="welcome-banner"><div><span class="eyebrow">YOUR LEARNING SPACE</span><h1 id="dashboard-title">Welcome back</h1><p id="dashboard-description">Build a clearer picture of your skills.</p></div><span class="welcome-symbol">S</span></div><div class="metric-grid" id="metric-grid"></div><div class="dashboard-columns"><article class="panel"><div class="panel-title"><h2>Continue your journey</h2></div><div class="quick-actions" id="quick-actions"></div></article><article class="panel"><div class="panel-title"><h2>Learning guidance</h2></div><p class="guidance-text" id="guidance-text">Complete your first assessment to get started.</p></article></div></section>
+<section class="view" id="view-assessment"><div class="page-heading"><span class="eyebrow">SKILL MEASUREMENT</span><h1>Generate an assessment</h1><p>Choose a subject, topic and current level to prepare a quiz from the question bank.</p></div><div class="panel assessment-builder"><form id="generate-form" class="builder-grid"><label>Subject<select id="subject-select" required><option value="">Choose a subject</option></select></label><label>Topic<select id="topic-select" required><option value="">Choose a topic</option></select></label><label>Current level<select id="level-select"><option value="beginner">Beginner</option><option value="developing">Developing</option><option value="proficient">Proficient</option><option value="advanced">Advanced</option></select></label><label>Questions<select id="count-select"><option>5</option><option>8</option><option>10</option></select></label><button class="btn btn-primary" type="submit">Generate quiz →</button></form><p class="form-error" id="generate-error"></p></div><div id="quiz-area"></div></section>
+<section class="view" id="view-progress"><div class="page-heading"><span class="eyebrow">LEARNING ANALYTICS</span><h1>Your progress</h1><p>Review assessment outcomes and recorded learning activities.</p></div><div class="progress-toolbar"><button class="btn btn-ghost" id="export-results">↓ Export results (CSV)</button></div><div class="metric-grid" id="progress-metrics"></div><div class="panel"><div class="panel-title"><h2>Topic performance</h2></div><div id="topic-performance" class="topic-list"></div></div><div class="panel activity-panel"><div class="panel-title"><h2>Record a learning activity</h2></div><form id="activity-form" class="activity-form"><label>Activity<input id="activity-title" required maxlength="100" placeholder="e.g. Practised SQL joins"></label><label>Subject<input id="activity-subject" maxlength="60" placeholder="Database"></label><label>Minutes<input id="activity-minutes" type="number" min="1" max="600" value="30"></label><button class="btn btn-primary" type="submit">Add activity</button></form><div id="activity-history" class="activity-list"></div></div><div class="panel link-panel"><div><h2>Connect with a tutor</h2><p>Enter a tutor code to share your assessment progress.</p></div><form id="link-tutor-form"><input id="tutor-code-input" placeholder="Tutor code" required><button class="btn btn-secondary" type="submit">Link tutor</button></form><p id="link-tutor-message" class="form-error"></p></div></section>
+<section class="view" id="view-tutor"><div class="page-heading"><span class="eyebrow">TUTOR WORKSPACE</span><h1>Student progress</h1><p>Share your tutor code with students so they can link their accounts.</p></div><div class="panel tutor-code-panel"><div><span class="eyebrow">YOUR TUTOR CODE</span><h2 id="tutor-code">Generate your code</h2><p>Students can use this code in their progress page.</p></div><button class="btn btn-primary" id="generate-tutor-code">Get tutor code</button></div><div class="panel"><div class="panel-title"><h2>Linked students</h2><button class="btn btn-ghost" id="refresh-students">Refresh</button></div><div id="student-list" class="student-list"></div></div></section>
+</div></div></div><div class="toast" id="toast" role="status"></div>
+</body></html>
