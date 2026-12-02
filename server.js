@@ -102,7 +102,7 @@ app.post('/api/assessments/generate',auth,role('student'),async(req,res,next)=>{
 app.post('/api/assessments/submit',auth,role('student'),async(req,res,next)=>{try{
  const {subject,topic,targetLevel,answers}=req.body||{};if(!subject||!topic||!levels.includes(targetLevel)||!Array.isArray(answers)||!answers.length)return res.status(400).json({message:'Assessment submission is incomplete.'});
  const qs=await Question.find({_id:{$in:answers.map(a=>a.questionId)},active:true}).select('+answerIndex');
- if(qs.length!==answers.length)return res.status(400).json({message:'One or more questions are invalid. Generate a new assessment.'});
+ if(qs.length!==answers.length||qs.some(q=>q.subject!==subject||q.topic!==topic))return res.status(400).json({message:'One or more questions are invalid for this assessment. Generate a new assessment.'});
  const map=new Map(qs.map(q=>[q._id.toString(),q]));
  const evaluated=answers.map(a=>{const q=map.get(String(a.questionId)),selected=Number(a.selectedIndex);return{question:q._id,selectedIndex:Number.isInteger(selected)?selected:-1,correct:selected===q.answerIndex};});
  const score=evaluated.filter(a=>a.correct).length,percentage=Math.round(score/evaluated.length*100),achievedLevel=levelFromPercentage(percentage);
