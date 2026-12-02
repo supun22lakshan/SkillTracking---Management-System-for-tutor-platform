@@ -164,8 +164,8 @@ function AppShell({ user, onLogout }) {
     catch (e) { setError(e.message); }
   }
   async function linkTutor(e) {
-    e.preventDefault(); setError(''); const data = new FormData(e.currentTarget);
-    try { const d = await api('/student/link-tutor', { method: 'POST', body: JSON.stringify({ tutorCode: data.get('tutorCode') }) }); setNotice(d.message); e.currentTarget.reset(); }
+    e.preventDefault(); setError(''); const form = e.currentTarget; const data = new FormData(form);
+    try { const d = await api('/student/link-tutor', { method: 'POST', body: JSON.stringify({ tutorCode: data.get('tutorCode') }) }); setNotice(d.message); form.reset(); }
     catch (e) { setError(e.message); }
   }
   async function downloadCsv() {
