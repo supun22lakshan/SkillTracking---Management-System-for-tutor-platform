@@ -132,9 +132,9 @@ app.post('/api/student/link-tutor',auth,role('student'),async(req,res,next)=>{tr
  req.user.tutorCode=code;await req.user.save();res.json({message:'Your progress is now linked to '+tutor.name+'.'});
  }catch(e){next(e);}});
 app.get('/api/tutor/students',auth,role('tutor'),async(req,res,next)=>{try{
- const students=await User.find({role:'student',tutorCode:req.user.tutorCode}).select('name email createdAt'),ids=students.map(s=>s._id);
+ const students=await User.find({role:'student',tutorCode:req.user.tutorCode}).select('name email createdAt profile'),ids=students.map(s=>s._id);
  const attempts=await Attempt.find({student:{$in:ids}}).sort({completedAt:-1}).select('student subject topic score total percentage achievedLevel completedAt');
- res.json({students:students.map(s=>({id:s._id,name:s.name,email:s.email,attempts:attempts.filter(a=>a.student.toString()===s._id.toString())}))});
+ res.json({students:students.map(s=>({id:s._id,name:s.name,email:s.email,educationLevel:s.profile?.educationLevel||'',attempts:attempts.filter(a=>a.student.toString()===s._id.toString())}))});
  }catch(e){next(e);}});
 
 // Profile management
