@@ -177,7 +177,7 @@ function AppShell({ user, onLogout }) {
 
   const navItems = isStudent ? [
     ['overview', 'Overview', LayoutDashboard], ['tutors', 'Find a tutor', Users], ['bookings', 'My classes', CalendarDays], ['assessment', 'Skill assessment', Brain], ['progress', 'My progress', ChartNoAxesCombined], ['profile', 'My profile', Settings2]
-  ] : [['overview', 'Overview', LayoutDashboard], ['tutor', 'My students', Users], ['tutorProfile', 'Tutor profile', GraduationCap], ['classes', 'Classes & earnings', Wallet], ['profile', 'My profile', Settings2]];
+  ] : [['overview', 'Overview', LayoutDashboard], ['tutor', 'My students', Users], ['tutorProfile', 'Tutor profile', GraduationCap], ['classes', 'Classes & earnings', Wallet]];
   const summary = progress?.summary || { attempts: 0, activities: 0, average: 0, overallLevel: 'beginner' };
 
   return <div className="app-layout">
