@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     region: singapore
-    branch: deployment-preparation
+    branch: full-stack-platform
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /api/health
@@ -12,3 +12,7 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
